@@ -26,6 +26,12 @@ enum DealStatus {
   Lost
 }
 
+enum CommissionRequestStatus {
+  Pending
+  Approved
+  Rejected
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   name         String
@@ -61,6 +67,11 @@ model User {
   // Deals created or updated by this User.
   dealsCreated Deal[] @relation("DealCreatedBy")
   dealsUpdated Deal[] @relation("DealUpdatedBy")
+
+  // Commission requests raised or updated by this User.
+  commissionRequestsRaised  CommissionRequest[] @relation("AgentCommissionRequests")
+  commissionRequestsCreated CommissionRequest[] @relation("CommissionRequestCreatedBy")
+  commissionRequestsUpdated CommissionRequest[] @relation("CommissionRequestUpdatedBy")
 }
 
 model Buyer {
@@ -122,6 +133,7 @@ model Property {
   updatedBy User? @relation("PropertyUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
   deals Deal[]
+  commissionRequests CommissionRequest[]
 
   @@index([status])
   @@index([createdAt])
@@ -145,7 +157,35 @@ model Deal {
   createdBy User?    @relation("DealCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy User?    @relation("DealUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
+  commissionRequest CommissionRequest?
+  
   @@index([propertyId])
   @@index([buyerId])
   @@index([status])
+}
+
+model CommissionRequest {
+  id          String                  @id @default(uuid()) @db.Uuid
+  dealId      String                  @unique @db.Uuid
+  propertyId  String                  @db.Uuid
+  agentId     String                  @db.Uuid
+  amount      Int
+  percentage  Float
+  status      CommissionRequestStatus @default(Pending)
+
+  createdAt   DateTime                @default(now())
+  createdById String?                 @db.Uuid
+  updatedAt   DateTime                @updatedAt
+  updatedById String?                 @db.Uuid
+
+  deal       Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  agent      User     @relation("AgentCommissionRequests", fields: [agentId], references: [id], onDelete: Restrict)
+  createdBy  User?    @relation("CommissionRequestCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy  User?    @relation("CommissionRequestUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([agentId])
+  @@index([propertyId])
+  @@index([status])
+  @@map("commission_requests")
 }

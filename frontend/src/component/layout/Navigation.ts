@@ -3,6 +3,8 @@ import type { SvgIconComponent } from '@mui/icons-material'
 
 import { ROLES, type UserRole } from '../../constants/roles'
 
+import { COMMISSION_MESSAGES } from '../../constants/commissions';
+
 export interface NavigationItem {
   label: string
   path: string
@@ -67,10 +69,10 @@ export const navigationSections: NavigationSection[] = [
         allowedRoles: [ROLES.ADMIN, ROLES.AGENT],
       },
       {
-        label: 'Commission List',
-        path: '/commissions',
+        label: COMMISSION_MESSAGES.NAV_ITEM,
+        path: '/agent/commission-requests',
         icon: Assessment,
-        allowedRoles: [ROLES.COMMISSION_MANAGER],
+        allowedRoles: [ROLES.AGENT],
       },
     ],
   },

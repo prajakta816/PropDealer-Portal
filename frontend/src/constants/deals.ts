@@ -21,6 +21,11 @@ export interface DealBuyerSummary {
   email: string
 }
 
+export interface DealCommissionSummary {
+  id: string;
+  status: string;
+}
+
 export interface Deal {
   id: string
   propertyId: string
@@ -35,4 +40,5 @@ export interface Deal {
   updatedBy?: AuditUserInfo | null
   property?: DealPropertySummary
   buyer?: DealBuyerSummary
+  commissionRequest?: DealCommissionSummary | null;
 }

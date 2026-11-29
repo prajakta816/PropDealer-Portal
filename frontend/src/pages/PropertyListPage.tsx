@@ -17,6 +17,8 @@ import {
   createDealApi,
   updateDealApi,
 } from '../api/dealsApi'
+import { RaiseCommissionDialog } from '../component/commissions/RaiseCommissionDialog';
+import { COMMISSION_MESSAGES } from '../constants/commissions';
 
 import { ROLES } from '../constants/roles'
 import { PROPERTY_STATUS_CONFIG, type Property, type PropertyStatus } from '../constants/properties'
@@ -77,6 +79,25 @@ export function PropertyListPage() {
   const [buyers, setBuyers] = useState<BuyerItem[]>([])
   const [isLoadingBuyers, setIsLoadingBuyers] = useState(true)
 
+  const [searchQuery, setSearchQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [sortField, setSortField] = useState<SortField>('title')
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
+
+
+  // Commission request modal state
+  const [commissionDialogOpen, setCommissionDialogOpen] = useState(false);
+  const [selectedCommissionProperty, setSelectedCommissionProperty] = useState<Property | null>(null);
+  const [selectedCommissionDeal, setSelectedCommissionDeal] = useState<Deal | null>(null);
+
+  const openRaiseCommission = (property: Property, deal: Deal) => {
+    setSelectedCommissionProperty(property);
+    setSelectedCommissionDeal(deal);
+    setCommissionDialogOpen(true);
+  };
+
+
   const fetchBuyers = async () => {
     try {
       setIsLoadingBuyers(true)
@@ -118,12 +139,6 @@ export function PropertyListPage() {
     fetchBuyers()
     setIsLoadingDeals(false)
   }, [])
-
-  const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [sortField, setSortField] = useState<SortField>('title')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
-  const [toastMessage, setToastMessage] = useState<string | null>(null)
 
 
   const clearErrors = () => {
@@ -509,12 +524,16 @@ export function PropertyListPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 250,
+      width: 420,
       sortable: false,
       align: 'center',
       headerAlign: 'center',
       renderCell: (params: GridRenderCellParams) => {
         const property = params.row as Property
+
+        const closedDeal = property.deals?.find((deal) => deal.status === 'Closed') || null;
+        const hasCloseDeal = Boolean(closedDeal);
+        const alreadyRequested = Boolean(closedDeal?.commissionRequest);
 
         return (
           <Box className="flex items-center gap-1.5">
@@ -558,6 +577,36 @@ export function PropertyListPage() {
             >
               View Deals
             </Button>
+            )}
+
+            {isAgent && hasCloseDeal && closedDeal && (
+              <Tooltip
+                title=
+                {alreadyRequested
+                  ?
+                  COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_ALREADY_EXISTS
+                  : ''}
+                arrow
+              >
+                <span>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    color="secondary"
+                    disabled={alreadyRequested}
+                    onClick={() => openRaiseCommission(property, closedDeal)}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      borderRadius: 2,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {COMMISSION_MESSAGES.ACTION_RAISE_COMMISSION}
+                  </Button>
+                </span>
+
+              </Tooltip>
             )}
 
           </Box>
@@ -1369,6 +1418,18 @@ export function PropertyListPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Raise Commission Request Dialog */}
+      <RaiseCommissionDialog
+        open={commissionDialogOpen}
+        onClose={() => setCommissionDialogOpen(false)}
+        property={selectedCommissionProperty}
+        deal={selectedCommissionDeal}
+        onSuccess={() => {
+          setToastMessage(COMMISSION_MESSAGES.TOAST_CREATE_SUCCESS);
+          fetchProperties();
+        }}
+      />
 
       {/* Keep this as a  dialog so deal state is preserved. */}
       <UserFormDialog

@@ -25,6 +25,10 @@ export const MESSAGES = {
     DEAL_UPDATED: 'Deal updated successfully',
     DEAL_RETRIEVED: 'Deal retrieved successfully',
     DEALS_RETRIEVED: 'Deals retrieved successfully',
+
+    COMMISSION_REQUEST_CREATED: 'Commission request submitted successfully',
+    COMMISSION_REQUEST_RETRIEVED: 'Commission request retrieved successfully',
+    COMMISSION_REQUESTS_RETRIEVED: 'Commission requests retrieved successfully',
   },
 
   ERROR: {
@@ -58,5 +62,12 @@ export const MESSAGES = {
     DEAL_BUYER_CONFLICT: 'An active deal for this buyer and property already exists.',
     DEAL_PRICE_BELOW_BASE: 'Selling price must be greater than the property base price.',
     DEAL_CANNOT_CREATE_ON_SOLD: 'This property is already sold. No new deals can be created.',
+
+    COMMISSION_REQUEST_NOT_FOUND: 'Commission request not found.',
+    COMMISSION_REQUEST_ALREADY_EXISTS: 'A commission request has already been submitted for this deal.',
+    COMMISSION_DEAL_NOT_CLOSED: 'Commission requests can only be raised for deals with Closed status.',
+    COMMISSION_AMOUNT_INVALID: 'Commission amount must be greater than zero and cannot exceed the deal closed price.',
+    COMMISSION_PERCENTAGE_INVALID: 'Commission percentage must be greater than 0% and cannot exceed 100%.',
+    COMMISSION_ONLY_AGENT_ALLOWED: 'Only the agent who closed this deal can raise a commission request.',
   },
 } as const;
