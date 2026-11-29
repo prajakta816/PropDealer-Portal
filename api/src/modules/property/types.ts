@@ -21,6 +21,26 @@ export interface UpdatePropertyRepoInput {
   updatedById: string;
 }
 
+export interface PropertyBuyerSummary {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface PropertyDealCommissionSummary {
+  id: string;
+  status: string;
+}
+
+export interface PropertyDealSummary {
+  id: string;
+  dealPrice: number;
+  status: DealStatus;
+  createdAt: Date;
+  buyer?: PropertyBuyerSummary;
+  commissionRequest?: PropertyDealCommissionSummary | null;
+}
+
 export interface PropertyRecord {
   id: string;
   title: string;
@@ -33,4 +53,6 @@ export interface PropertyRecord {
   updatedAt: Date;
   updatedById: string | null;
   updatedBy?: AuditUser | null;
+  deals?: PropertyDealSummary[];
+  // property API to include deals with each property so the frontend table can instantly evaluate whether a property qualifies, without making separate API calls for every row.
 }

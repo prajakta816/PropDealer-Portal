@@ -6,6 +6,7 @@ import AppLayout from '../component/layout/AppLayout'
 import { DashboardPage } from '../pages/DashboardPage'
 import { UserListPage } from '../pages/UserListPage'
 import { PropertyListPage } from '../pages/PropertyListPage'
+import { AgentCommissionListPage } from '../pages/AgentCommissionListPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { MasterDataPage } from '../pages/MasterDataPage'
 import { BuyerListPage } from '../pages/BuyerListPage'
@@ -86,6 +87,15 @@ function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.AGENT]}>
                 <PropertyListPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/agent/commission-requests"
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.AGENT]}>
+                <AgentCommissionListPage />
               </ProtectedRoute>
             }
           />

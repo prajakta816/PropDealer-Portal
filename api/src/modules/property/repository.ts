@@ -14,9 +14,31 @@ const auditUserSelect = {
   email: true,
 } as const;
 
+const dealSummarySelect = {
+  id: true,
+  dealPrice: true,
+  status: true,
+  createdAt: true,
+  buyer: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  },
+  commissionRequest: {
+    select: {
+      id: true,
+      status: true,
+    },
+  },
+} as const;
+
 const propertyInclude = {
   createdBy: { select: auditUserSelect },
   updatedBy: { select: auditUserSelect },
+  deals: { select: dealSummarySelect },
+
 } as const;
 
 
@@ -43,11 +65,11 @@ export const findAll = (
       ...(status ? { status } : {}),
       ...(search
         ? {
-            OR: [
-              { title: { contains: search, mode: 'insensitive' } },
-              { address: { contains: search, mode: 'insensitive' } },
-            ],
-          }
+          OR: [
+            { title: { contains: search, mode: 'insensitive' } },
+            { address: { contains: search, mode: 'insensitive' } },
+          ],
+        }
         : {}),
     },
     orderBy: { [sortField]: sortDirection },

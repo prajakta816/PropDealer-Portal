@@ -1,3 +1,5 @@
+import type { Deal } from './deals';
+
 export type PropertyStatus = 'available' | 'under_negotiation' | 'sold'
 
 export interface AuditUserInfo {
@@ -18,6 +20,7 @@ export interface Property {
   updatedAt?: string
   updatedById?: string | null
   updatedBy?: AuditUserInfo | null
+  deals?: Deal[];
 }
 
 export const PROPERTIES_STORAGE_KEY = 'propdealer_properties'
