@@ -74,6 +74,12 @@ export const navigationSections: NavigationSection[] = [
         icon: Assessment,
         allowedRoles: [ROLES.AGENT],
       },
+      {
+        label: COMMISSION_MESSAGES.MANAGER_NAV_ITEM,
+        path: '/commissions',
+        icon: Assessment,
+        allowedRoles: [ROLES.COMMISSION_MANAGER],
+      },
     ],
   },
 

@@ -54,5 +54,5 @@ export interface PropertyRecord {
   updatedById: string | null;
   updatedBy?: AuditUser | null;
   deals?: PropertyDealSummary[];
-  // property API to include deals with each property so the frontend table can instantly evaluate whether a property qualifies, without making separate API calls for every row.
+  // we include deals here so the frontend doesnt need to fetch them separately
 }

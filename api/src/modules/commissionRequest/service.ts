@@ -1,17 +1,25 @@
 import { StatusCodes } from 'http-status-codes';
 import { MESSAGES } from '../../constants/messages.js';
+import { COMMISSION_REQUEST_STATUS } from '../../constants/commission.js';
 import { DEAL_STATUS } from '../../constants/property.js';
 import { ROLES } from '../../constants/roles.js';
 import { findById as findDealById } from '../deal/repository.js';
 import {
   createRecord,
-  findByDealId,
+  findActiveByProperty,
+  findApprovedByProperty,
   findById,
+  findAll,
   findAllByAgent,
+  updateReviewStatus,
   type FindAllByAgentOptions,
+  type FindAllCommissionRequestsOptions,
 } from './repository.js';
 import type { CommissionRequestRecord } from './types.js';
-import type { CreateCommissionRequestInput } from './validation.js';
+import type {
+  CreateCommissionRequestInput,
+  ReviewCommissionRequestInput,
+} from './validation.js';
 
 const createServiceError = (message: string, statusCode: number) => {
   const error = new Error(message) as Error & { statusCode: number };
@@ -23,7 +31,6 @@ export const createCommissionRequest = async (
   actorId: string,
   input: CreateCommissionRequestInput,
 ): Promise<CommissionRequestRecord> => {
-
   const deal = await findDealById(input.dealId);
   if (!deal) {
     throw createServiceError(
@@ -46,10 +53,18 @@ export const createCommissionRequest = async (
     );
   }
 
-  const existingRequest = await findByDealId(input.dealId);
-  if (existingRequest) {
+  const approvedRequest = await findApprovedByProperty(deal.propertyId);
+  if (approvedRequest) {
     throw createServiceError(
-      MESSAGES.ERROR.COMMISSION_REQUEST_ALREADY_EXISTS,
+      MESSAGES.ERROR.COMMISSION_ALREADY_APPROVED,
+      StatusCodes.CONFLICT,
+    );
+  }
+
+  const activeRequest = await findActiveByProperty(deal.propertyId);
+  if (activeRequest) {
+    throw createServiceError(
+      MESSAGES.ERROR.COMMISSION_ACTIVE_EXISTS,
       StatusCodes.CONFLICT,
     );
   }
@@ -86,6 +101,12 @@ export const getMyCommissionRequests = async (
   return findAllByAgent(agentId, options);
 };
 
+export const getAllCommissionRequests = async (
+  options: FindAllCommissionRequestsOptions = {},
+): Promise<{ data: CommissionRequestRecord[]; total: number }> => {
+  return findAll(options);
+};
+
 export const getCommissionRequestById = async (
   id: string,
   actorId: string,
@@ -107,4 +128,55 @@ export const getCommissionRequestById = async (
   }
 
   return record;
+};
+
+export const reviewCommissionRequest = async (
+  id: string,
+  actorId: string,
+  input: ReviewCommissionRequestInput,
+): Promise<CommissionRequestRecord> => {
+  const record = await findById(id);
+  if (!record) {
+    throw createServiceError(
+      MESSAGES.ERROR.COMMISSION_REQUEST_NOT_FOUND,
+      StatusCodes.NOT_FOUND,
+    );
+  }
+
+  if (record.status !== COMMISSION_REQUEST_STATUS.ACTIVE) {
+    throw createServiceError(
+      MESSAGES.ERROR.COMMISSION_NOT_ACTIVE,
+      StatusCodes.BAD_REQUEST,
+    );
+  }
+
+  if (input.action === COMMISSION_REQUEST_STATUS.APPROVED) {
+    const existingApproved = await findApprovedByProperty(record.propertyId);
+    if (existingApproved && existingApproved.id !== id) {
+      throw createServiceError(
+        MESSAGES.ERROR.COMMISSION_ALREADY_APPROVED,
+        StatusCodes.CONFLICT,
+      );
+    }
+  }
+
+  if (
+    input.action === COMMISSION_REQUEST_STATUS.REJECTED &&
+    (!input.comment || input.comment.trim().length === 0)
+  ) {
+    throw createServiceError(
+      MESSAGES.ERROR.REJECTION_COMMENT_REQUIRED,
+      StatusCodes.BAD_REQUEST,
+    );
+  }
+
+  return updateReviewStatus(id, {
+    status: input.action,
+    rejectionComment:
+      input.action === COMMISSION_REQUEST_STATUS.REJECTED
+        ? input.comment?.trim() ?? null
+        : null,
+    reviewedById: actorId,
+    reviewedAt: new Date(),
+  });
 };
