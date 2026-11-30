@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -11,9 +12,10 @@ import {
   IconButton,
   Typography,
 } from '@mui/material';
-import { Close } from '@mui/icons-material';
+import { Close, HighlightOff } from '@mui/icons-material';
 import {
   COMMISSION_MESSAGES,
+  COMMISSION_REQUEST_STATUS,
   COMMISSION_STATUS_CONFIG,
   type CommissionRequestItem,
 } from '../../constants/commissions';
@@ -173,6 +175,20 @@ export function CommissionDetailsDialog({
             </Grid>
           </Grid>
         </Box>
+        {request.status === COMMISSION_REQUEST_STATUS.REJECTED && request.rejectionComment && (
+          <Alert severity="error" icon={<HighlightOff />}>
+            <Typography variant="subtitle2" className="font-bold">
+              {COMMISSION_MESSAGES.LABEL_REJECTION_REASON}:
+            </Typography>
+            <Typography variant="body2">{request.rejectionComment}</Typography>
+            {request.reviewedBy && (
+              <Typography variant="caption" color="text.secondary" className="block mt-1">
+                {COMMISSION_MESSAGES.LABEL_REVIEWED_BY}: {request.reviewedBy.name}
+              </Typography>
+            )}
+          </Alert>
+        )}
+
       </DialogContent>
 
       <Divider />

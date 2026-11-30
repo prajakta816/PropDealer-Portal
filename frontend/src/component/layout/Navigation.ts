@@ -4,6 +4,7 @@ import type { SvgIconComponent } from '@mui/icons-material'
 import { ROLES, type UserRole } from '../../constants/roles'
 
 import { COMMISSION_MESSAGES } from '../../constants/commissions';
+import { INVOICE_MESSAGES } from '../../constants/invoices';
 
 export interface NavigationItem {
   label: string
@@ -74,6 +75,12 @@ export const navigationSections: NavigationSection[] = [
         icon: Assessment,
         allowedRoles: [ROLES.AGENT],
       },
+      {
+        label: COMMISSION_MESSAGES.MANAGER_NAV_ITEM,
+        path: '/commissions',
+        icon: Assessment,
+        allowedRoles: [ROLES.COMMISSION_MANAGER],
+      },
     ],
   },
 
@@ -81,10 +88,10 @@ export const navigationSections: NavigationSection[] = [
     title: 'Finance',
     items: [
       {
-        label: 'Invoices',
+        label: INVOICE_MESSAGES.NAV_ITEM,
         path: '/invoices',
         icon: ReceiptLong,
-        allowedRoles: [ROLES.ADMIN, ROLES.AGENT],
+        allowedRoles: [ROLES.ADMIN, ROLES.COMMISSION_MANAGER, ROLES.AGENT],
       },
     ],
   },

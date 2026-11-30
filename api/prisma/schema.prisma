@@ -27,7 +27,7 @@ enum DealStatus {
 }
 
 enum CommissionRequestStatus {
-  Pending
+  Active
   Approved
   Rejected
 }
@@ -68,10 +68,17 @@ model User {
   dealsCreated Deal[] @relation("DealCreatedBy")
   dealsUpdated Deal[] @relation("DealUpdatedBy")
 
-  // Commission requests raised or updated by this User.
-  commissionRequestsRaised  CommissionRequest[] @relation("AgentCommissionRequests")
-  commissionRequestsCreated CommissionRequest[] @relation("CommissionRequestCreatedBy")
-  commissionRequestsUpdated CommissionRequest[] @relation("CommissionRequestUpdatedBy")
+  // Commission requests raised, reviewed, or updated by this User.
+  commissionRequestsRaised   CommissionRequest[] @relation("AgentCommissionRequests")
+  commissionRequestsReviewed CommissionRequest[] @relation("CommissionRequestReviewedBy")
+  commissionRequestsCreated  CommissionRequest[] @relation("CommissionRequestCreatedBy")
+  commissionRequestsUpdated  CommissionRequest[] @relation("CommissionRequestUpdatedBy")
+
+  // Invoices associated with this User.
+  agentInvoices   Invoice[] @relation("AgentInvoices")
+  invoicesPaid    Invoice[] @relation("InvoicePaidBy")
+  invoicesCreated Invoice[] @relation("InvoiceCreatedBy")
+  invoicesUpdated Invoice[] @relation("InvoiceUpdatedBy")
 }
 
 model Buyer {
@@ -132,8 +139,9 @@ model Property {
   createdBy User? @relation("PropertyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy User? @relation("PropertyUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
-  deals Deal[]
+  deals              Deal[]
   commissionRequests CommissionRequest[]
+  invoice            Invoice?
 
   @@index([status])
   @@index([createdAt])
@@ -157,7 +165,8 @@ model Deal {
   createdBy User?    @relation("DealCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy User?    @relation("DealUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
-  commissionRequest CommissionRequest?
+  commissionRequests CommissionRequest[]
+  invoices           Invoice[]
   
   @@index([propertyId])
   @@index([buyerId])
@@ -165,27 +174,73 @@ model Deal {
 }
 
 model CommissionRequest {
-  id          String                  @id @default(uuid()) @db.Uuid
-  dealId      String                  @unique @db.Uuid
-  propertyId  String                  @db.Uuid
-  agentId     String                  @db.Uuid
-  amount      Int
-  percentage  Float
-  status      CommissionRequestStatus @default(Pending)
+  id               String                  @id @default(uuid()) @db.Uuid
+  dealId           String                  @db.Uuid
+  propertyId       String                  @db.Uuid
+  agentId          String                  @db.Uuid
+  amount           Int
+  percentage       Float
+  status           CommissionRequestStatus @default(Active)
+  rejectionComment String?
 
-  createdAt   DateTime                @default(now())
-  createdById String?                 @db.Uuid
-  updatedAt   DateTime                @updatedAt
-  updatedById String?                 @db.Uuid
+  reviewedAt   DateTime?
+  reviewedById String?   @db.Uuid
+
+  createdAt   DateTime @default(now())
+  createdById String?  @db.Uuid
+  updatedAt   DateTime @updatedAt
+  updatedById String?  @db.Uuid
 
   deal       Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
   property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   agent      User     @relation("AgentCommissionRequests", fields: [agentId], references: [id], onDelete: Restrict)
+  reviewedBy User?    @relation("CommissionRequestReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
   createdBy  User?    @relation("CommissionRequestCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy  User?    @relation("CommissionRequestUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
+  invoice Invoice?
+
+  @@index([dealId])
   @@index([agentId])
   @@index([propertyId])
   @@index([status])
+  @@index([propertyId, status])
   @@map("commission_requests")
+}
+
+enum InvoiceStatus {
+  Pending
+  Paid
+}
+
+model Invoice {
+  id                  String        @id @default(uuid()) @db.Uuid
+  invoiceNumber       String        @unique
+  commissionRequestId String        @unique @db.Uuid
+  propertyId          String        @unique @db.Uuid
+  dealId              String        @db.Uuid
+  agentId             String        @db.Uuid
+  amount              Int
+  status              InvoiceStatus @default(Pending)
+  paymentReference    String?
+  paidAt              DateTime?
+  paidById            String?       @db.Uuid
+
+  createdAt   DateTime @default(now())
+  createdById String?  @db.Uuid
+  updatedAt   DateTime @updatedAt
+  updatedById String?  @db.Uuid
+
+  commissionRequest CommissionRequest @relation(fields: [commissionRequestId], references: [id], onDelete: Restrict)
+  property          Property          @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  deal              Deal              @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  agent             User              @relation("AgentInvoices", fields: [agentId], references: [id], onDelete: Restrict)
+  paidBy            User?             @relation("InvoicePaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  createdBy         User?             @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy         User?             @relation("InvoiceUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([agentId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("invoices")
 }

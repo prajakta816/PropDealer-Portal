@@ -47,7 +47,7 @@ export function RaiseCommissionDialog({
     const [apiError, setApiError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Reset form when dialog opens with a new deal
+    // reset form when new deal comes in
     useEffect(() => {
         if (open) {
             setAmount('');
@@ -62,7 +62,7 @@ export function RaiseCommissionDialog({
 
     const dealPrice = deal?.dealPrice || 0;
 
-    // Handle Amount change (locks and auto-calculates percentage)
+    // when user types amount, auto-calculate percentage
     const handleAmountChange = (value: string) => {
         setAmount(value);
         setAmountError(null);
@@ -82,7 +82,7 @@ export function RaiseCommissionDialog({
         }
     };
 
-    // Handle Percentage change (locks and auto-calculates amount)
+    // when user types percentage, auto-calculate amount
     const handlePercentageChange = (value: string) => {
         setPercentage(value);
         setAmountError(null);

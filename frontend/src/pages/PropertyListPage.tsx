@@ -18,7 +18,7 @@ import {
   updateDealApi,
 } from '../api/dealsApi'
 import { RaiseCommissionDialog } from '../component/commissions/RaiseCommissionDialog';
-import { COMMISSION_MESSAGES } from '../constants/commissions';
+import { COMMISSION_MESSAGES, COMMISSION_REQUEST_STATUS } from '../constants/commissions';
 
 import { ROLES } from '../constants/roles'
 import { PROPERTY_STATUS_CONFIG, type Property, type PropertyStatus } from '../constants/properties'
@@ -38,14 +38,14 @@ export function PropertyListPage() {
   const isAdmin = user?.role === ROLES.ADMIN
   const isAgent = user?.role === ROLES.AGENT
 
-  // Property state
+  // property stuff
   const [properties, setProperties] = useState<Property[]>([])
   const [isLoadingProperties, setIsLoadingProperties] = useState(true)
   const [modalMode, setModalMode] = useState<ModalMode>(null)
   const [selectedProperty, setSelectedProperty] =
     useState<Property | null>(null)
 
-  // Property form state
+  // form fields for property
   const [title, setTitle] = useState('')
   const [address, setAddress] = useState('')
   const [basePrice, setBasePrice] = useState('')
@@ -55,7 +55,7 @@ export function PropertyListPage() {
   const [basePriceError, setBasePriceError] = useState<string | null>(null)
   const [isSavingProperty, setIsSavingProperty] = useState(false)
 
-  // Deal state
+  // deal stuff
   const [deals, setDeals] = useState<Deal[]>([])
   const [isLoadingDeals, setIsLoadingDeals] = useState(true)
   const [dealModalMode, setDealModalMode] =
@@ -69,12 +69,11 @@ export function PropertyListPage() {
   const [dealPriceError, setDealPriceError] = useState<string | null>(null)
   const [buyerError, setBuyerError] = useState<string | null>(null)
   const [isSavingDeal, setIsSavingDeal] = useState(false)
-  // Tracks whether the deal form was opened from the History view.
-  // If true, Cancel goes back to History instead of closing the dialog.
+  // if opened from history, go back to history on cancel instead of closing
   const [openedFromHistory, setOpenedFromHistory] = useState(false)
   const [confirmLostOpen, setConfirmLostOpen] = useState(false)
 
-  // Buyer dialog and dropdown state
+  // buyer dialog stuff
   const [buyerDialogOpen, setBuyerDialogOpen] = useState(false)
   const [buyers, setBuyers] = useState<BuyerItem[]>([])
   const [isLoadingBuyers, setIsLoadingBuyers] = useState(true)
@@ -86,7 +85,7 @@ export function PropertyListPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
 
-  // Commission request modal state
+  // commission request stuff
   const [commissionDialogOpen, setCommissionDialogOpen] = useState(false);
   const [selectedCommissionProperty, setSelectedCommissionProperty] = useState<Property | null>(null);
   const [selectedCommissionDeal, setSelectedCommissionDeal] = useState<Deal | null>(null);
@@ -524,7 +523,7 @@ export function PropertyListPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 420,
+      width: 560,
       sortable: false,
       align: 'center',
       headerAlign: 'center',
@@ -533,7 +532,11 @@ export function PropertyListPage() {
 
         const closedDeal = property.deals?.find((deal) => deal.status === 'Closed') || null;
         const hasCloseDeal = Boolean(closedDeal);
-        const alreadyRequested = Boolean(closedDeal?.commissionRequest);
+        const commissionStatus = closedDeal?.commissionRequest?.status || null;
+        const isCommissionActive = commissionStatus === COMMISSION_REQUEST_STATUS.ACTIVE;
+        const isCommissionApproved = commissionStatus === COMMISSION_REQUEST_STATUS.APPROVED;
+        // disable button if commission is already active or approved
+        const raiseButtonDisabled = isCommissionActive || isCommissionApproved;
 
         return (
           <Box className="flex items-center gap-1.5">
@@ -581,11 +584,13 @@ export function PropertyListPage() {
 
             {isAgent && hasCloseDeal && closedDeal && (
               <Tooltip
-                title=
-                {alreadyRequested
-                  ?
-                  COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_ALREADY_EXISTS
-                  : ''}
+                title={
+                  isCommissionActive
+                    ? COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_ACTIVE
+                    : isCommissionApproved
+                    ? COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_APPROVED
+                    : ''
+                }
                 arrow
               >
                 <span>
@@ -593,7 +598,7 @@ export function PropertyListPage() {
                     size="small"
                     variant="contained"
                     color="secondary"
-                    disabled={alreadyRequested}
+                    disabled={raiseButtonDisabled}
                     onClick={() => openRaiseCommission(property, closedDeal)}
                     sx={{
                       textTransform: 'none',
@@ -605,8 +610,25 @@ export function PropertyListPage() {
                     {COMMISSION_MESSAGES.ACTION_RAISE_COMMISSION}
                   </Button>
                 </span>
-
               </Tooltip>
+            )}
+
+            {/* Live commission status badge */}
+            {isAgent && hasCloseDeal && commissionStatus && (
+              <Chip
+                size="small"
+                label={
+                  isCommissionActive
+                    ? COMMISSION_MESSAGES.BADGE_COMMISSION_ACTIVE
+                    : isCommissionApproved
+                    ? COMMISSION_MESSAGES.BADGE_COMMISSION_APPROVED
+                    : COMMISSION_MESSAGES.BADGE_COMMISSION_REJECTED
+                }
+                color={
+                  isCommissionActive ? 'warning' : isCommissionApproved ? 'success' : 'error'
+                }
+                sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+              />
             )}
 
           </Box>

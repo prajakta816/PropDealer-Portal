@@ -1,5 +1,6 @@
 import axios from 'axios';
 import apiClient from './apiClient';
+import { executeApiCall } from './apiHandler';
 import { ROLES, type UserRole } from '../constants/roles';
 
 export interface CreateUserRequest {
@@ -123,4 +124,43 @@ export async function createUserApi( userData: CreateUserRequest, ): Promise<Cre
 
     throw new Error('An unexpected error occurred.', { cause: error });
   }
+}
+
+export interface UpdateUserRequest {
+  name?: string;
+  email?: string;
+  password?: string;
+  role: UserRole;
+}
+
+export function updateUserApi(
+  id: string,
+  userData: UpdateUserRequest,
+): Promise<CreatedUser> {
+  const isBuyer = userData.role === ROLES.BUYER;
+  const payload = isBuyer
+    ? {
+        entityType: 'Buyer' as const,
+        name: userData.name?.trim(),
+        email: userData.email?.trim().toLowerCase(),
+      }
+    : {
+        entityType: 'User' as const,
+        name: userData.name?.trim(),
+        email: userData.email?.trim().toLowerCase(),
+        ...(userData.password ? { password: userData.password } : {}),
+        role: userData.role,
+      };
+
+  return executeApiCall(
+    () => apiClient.patch(`/users/${id}`, payload),
+    'Failed to update user.',
+  );
+}
+
+export function deleteUserApi(id: string, role: UserRole): Promise<void> {
+  return executeApiCall(
+    () => apiClient.delete(`/users/${id}`, { params: { role } }),
+    'Failed to delete user.',
+  );
 }
