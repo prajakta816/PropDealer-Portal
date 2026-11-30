@@ -3,7 +3,6 @@ export const MESSAGES = {
     SERVER_RUNNING: 'Server running successfully',
     USER_CREATED: 'User created successfully',
     USER_UPDATED: 'User updated successfully',
-    USER_DELETED: 'User deleted successfully',
     BUYER_CREATED: 'Buyer created successfully',
     USERS_RETRIEVED: 'Users retrieved successfully',
     LOGIN_SUCCESS: 'Login successful',
@@ -87,7 +86,5 @@ export const MESSAGES = {
     INVOICE_ALREADY_EXISTS: 'An invoice has already been generated for this commission request or property.',
     INVOICE_ALREADY_PAID: 'This invoice has already been marked as Paid and is locked.',
     INVOICE_PAYMENT_REFERENCE_REQUIRED: 'A payment reference or comment is required when marking an invoice as Paid.',
-    CANNOT_DELETE_SELF: 'You cannot delete your own account.',
-    USER_HAS_DEPENDENCIES: 'Cannot delete this user because they have associated deals, requests, or invoices.',
   },
 } as const;

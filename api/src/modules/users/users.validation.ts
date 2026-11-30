@@ -81,13 +81,4 @@ export const updateUserSchema = z
   })
   .strict();
 
-export const deleteUserQuerySchema = z.object({
-  params: z.object({
-    id: z.string().uuid('Invalid user ID format'),
-  }),
-  query: z.object({
-    role: z.string().optional(),
-  }),
-});
-
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;

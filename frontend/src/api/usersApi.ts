@@ -30,26 +30,25 @@ interface CreateUserResponse {
     message: string;
   }>;
 }
-export interface userResponse{
-  success:boolean,
-  message:string,
-  data?:CreatedUser[]
+export interface userResponse {
+  success: boolean,
+  message: string,
+  data?: CreatedUser[]
 }
 
-export async function getAllUserApi():Promise<CreatedUser[]>{
+export async function getAllUserApi(): Promise<CreatedUser[]> {
   try {
     const response = await apiClient.get<userResponse>('/users');
     const result = response.data
-    if(!result.success || !Array.isArray(result.data))
-    {
+    if (!result.success || !Array.isArray(result.data)) {
       throw new Error(result.message || "failed to get the users");
     }
     return result.data;
-  } catch (error : unknown) {
+  } catch (error: unknown) {
     if (axios.isAxiosError<userResponse>(error)) {
       throw new Error(
         error.response?.data?.message ||
-          'Unable to retrieve users. Please try again.',
+        'Unable to retrieve users. Please try again.',
         { cause: error },
       );
     }
@@ -59,26 +58,26 @@ export async function getAllUserApi():Promise<CreatedUser[]>{
     }
 
     throw new Error('An unexpected error occurred.', { cause: error });
-    
+
   }
 }
 
-export async function createUserApi( userData: CreateUserRequest, ): Promise<CreatedUser> {
+export async function createUserApi(userData: CreateUserRequest,): Promise<CreatedUser> {
   try {
     const isBuyer = userData.role === ROLES.BUYER;
     const requestPayload = isBuyer
       ? {
-          entityType: 'Buyer' as const,
-          name: userData.name.trim(),
-          email: userData.email.trim().toLowerCase(),
-        }
+        entityType: 'Buyer' as const,
+        name: userData.name.trim(),
+        email: userData.email.trim().toLowerCase(),
+      }
       : {
-          entityType: 'User' as const,
-          name: userData.name.trim(),
-          email: userData.email.trim().toLowerCase(),
-          password: userData.password,
-          role: userData.role,
-        };
+        entityType: 'User' as const,
+        name: userData.name.trim(),
+        email: userData.email.trim().toLowerCase(),
+        password: userData.password,
+        role: userData.role,
+      };
 
     const response = await apiClient.post<CreateUserResponse>(
       '/users',
@@ -111,9 +110,9 @@ export async function createUserApi( userData: CreateUserRequest, ): Promise<Cre
 
       throw new Error(
         validationMessage ||
-          result?.message ||
-          error.message ||
-          'Failed to create user.',
+        result?.message ||
+        error.message ||
+        'Failed to create user.',
         { cause: error },
       );
     }
@@ -140,27 +139,20 @@ export function updateUserApi(
   const isBuyer = userData.role === ROLES.BUYER;
   const payload = isBuyer
     ? {
-        entityType: 'Buyer' as const,
-        name: userData.name?.trim(),
-        email: userData.email?.trim().toLowerCase(),
-      }
+      entityType: 'Buyer' as const,
+      name: userData.name?.trim(),
+      email: userData.email?.trim().toLowerCase(),
+    }
     : {
-        entityType: 'User' as const,
-        name: userData.name?.trim(),
-        email: userData.email?.trim().toLowerCase(),
-        ...(userData.password ? { password: userData.password } : {}),
-        role: userData.role,
-      };
+      entityType: 'User' as const,
+      name: userData.name?.trim(),
+      email: userData.email?.trim().toLowerCase(),
+      ...(userData.password ? { password: userData.password } : {}),
+      role: userData.role,
+    };
 
   return executeApiCall(
     () => apiClient.patch(`/users/${id}`, payload),
     'Failed to update user.',
-  );
-}
-
-export function deleteUserApi(id: string, role: UserRole): Promise<void> {
-  return executeApiCall(
-    () => apiClient.delete(`/users/${id}`, { params: { role } }),
-    'Failed to delete user.',
   );
 }

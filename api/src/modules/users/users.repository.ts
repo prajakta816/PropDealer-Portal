@@ -167,19 +167,3 @@ export const updateBuyerById = (
     },
   });
 };
-
-export const deleteUserById = (id: string) => {
-  return prisma.user.delete({ where: { id } });
-};
-
-export const deleteBuyerById = (id: string) => {
-  return prisma.buyer.delete({ where: { id } });
-};
-
-// export const deleteUserById = (id: string) => {
-//   return prisma.user.delete({ where: { id } });
-// };
-
-// export const deleteBuyerById = (id: string) => {
-//   return prisma.buyer.delete({ where: { id } });
-// };

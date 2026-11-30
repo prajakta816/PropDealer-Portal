@@ -5,8 +5,6 @@ import { MESSAGES } from '../../constants/messages.js';
 import {
   createUser,
   createBuyer,
-  deleteBuyerById,
-  deleteUserById,
   findBuyerById,
   findUserById,
   getAllUsers,
@@ -88,29 +86,3 @@ export const updateUserService = async (
   });
 };
 
-export const deleteUserService = async (
-  id: string,
-  role: string | undefined,
-  actorId: string,
-) => {
-  if (id === actorId) {
-    throw createServiceError(
-      MESSAGES.ERROR.CANNOT_DELETE_SELF,
-      StatusCodes.BAD_REQUEST,
-    );
-  }
-
-  if (role === ENTITY_TYPES.BUYER) {
-    const existingBuyer = await findBuyerById(id);
-    if (!existingBuyer) {
-      throw createServiceError(MESSAGES.ERROR.USER_NOT_FOUND, StatusCodes.NOT_FOUND);
-    }
-    return deleteBuyerById(id);
-  }
-
-  const existingUser = await findUserById(id);
-  if (!existingUser) {
-    throw createServiceError(MESSAGES.ERROR.USER_NOT_FOUND, StatusCodes.NOT_FOUND);
-  }
-  return deleteUserById(id);
-};
