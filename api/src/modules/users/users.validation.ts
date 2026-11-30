@@ -49,3 +49,45 @@ export const createUserSchema = z.discriminatedUnion('entityType', [
 ]);
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
+
+export const userIdParamSchema = z.object({
+  params: z.object({
+    id: z.string().uuid('Invalid user ID format'),
+  }),
+});
+
+export const updateUserSchema = z
+  .object({
+    entityType: z.enum([ENTITY_TYPES.USER, ENTITY_TYPES.BUYER]),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Name must contain at least 2 characters')
+      .max(100, 'Name cannot exceed 100 characters')
+      .optional(),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email('Please enter a valid email address')
+      .optional(),
+    password: z
+      .string()
+      .min(8, 'Password must contain at least 8 characters')
+      .optional(),
+    role: z
+      .enum([ROLES.ADMIN, ROLES.AGENT, ROLES.COMMISSION_MANAGER])
+      .optional(),
+  })
+  .strict();
+
+export const deleteUserQuerySchema = z.object({
+  params: z.object({
+    id: z.string().uuid('Invalid user ID format'),
+  }),
+  query: z.object({
+    role: z.string().optional(),
+  }),
+});
+
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;

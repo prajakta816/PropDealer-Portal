@@ -2,6 +2,8 @@ export const MESSAGES = {
   SUCCESS: {
     SERVER_RUNNING: 'Server running successfully',
     USER_CREATED: 'User created successfully',
+    USER_UPDATED: 'User updated successfully',
+    USER_DELETED: 'User deleted successfully',
     BUYER_CREATED: 'Buyer created successfully',
     USERS_RETRIEVED: 'Users retrieved successfully',
     LOGIN_SUCCESS: 'Login successful',

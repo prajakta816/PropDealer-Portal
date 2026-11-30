@@ -1,8 +1,18 @@
 
 import { Router } from 'express';
 
-import { createUserSchema } from './users.validation.js';
-import { createUser , getAllUsers} from './users.controller.js';
+import {
+  createUserSchema,
+  deleteUserQuerySchema,
+  updateUserSchema,
+  userIdParamSchema,
+} from './users.validation.js';
+import {
+  createUser,
+  deleteUser,
+  getAllUsers,
+  updateUser,
+} from './users.controller.js';
 
 
 import { validate } from '../../middleware/validate.middleware.js';
@@ -25,6 +35,23 @@ router.post(
   authorizeRole(ROLES.ADMIN , ROLES.AGENT),
   validate(createUserSchema),
   createUser,
+);
+
+router.patch(
+  '/:id',
+  authenticateToken,
+  authorizeRole(ROLES.ADMIN),
+  validate(userIdParamSchema, 'request'),
+  validate(updateUserSchema),
+  updateUser,
+);
+
+router.delete(
+  '/:id',
+  authenticateToken,
+  authorizeRole(ROLES.ADMIN),
+  validate(deleteUserQuerySchema, 'request'),
+  deleteUser,
 );
 
 export default router;
