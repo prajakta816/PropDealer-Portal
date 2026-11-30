@@ -130,6 +130,7 @@ export function AgentCommissionListPage() {
       headerName: COMMISSION_MESSAGES.COL_PROPERTY,
       flex: 1.5,
       minWidth: 200,
+      sortable: false,
       renderCell: (params: GridRenderCellParams) => {
         const item = params.row as CommissionRequestItem;
         return (
@@ -149,6 +150,7 @@ export function AgentCommissionListPage() {
       headerName: COMMISSION_MESSAGES.COL_BUYER,
       flex: 1.2,
       minWidth: 160,
+      sortable: false,
       renderCell: (params: GridRenderCellParams) => {
         const item = params.row as CommissionRequestItem;
         return (
@@ -168,6 +170,7 @@ export function AgentCommissionListPage() {
       headerName: COMMISSION_MESSAGES.COL_DEAL_PRICE,
       flex: 1,
       minWidth: 140,
+      sortable: false,
       renderCell: (params: GridRenderCellParams) => {
         const item = params.row as CommissionRequestItem;
         const price = item.deal?.dealPrice || 0;

@@ -14,6 +14,11 @@ export interface CreateCommissionRequestPayload {
   percentage: number;
 }
 
+export interface ReviewCommissionPayload {
+  action: CommissionRequestStatus;
+  comment?: string;
+}
+
 export interface CommissionQueryParams {
   search?: string;
   status?: CommissionRequestStatus;
@@ -53,6 +58,18 @@ export function getMyCommissionRequestsApi(
   );
 }
 
+export function getAllCommissionRequestsApi(
+  params?: CommissionQueryParams,
+): Promise<PaginatedCommissionData> {
+  return executeApiCall(
+    () =>
+      apiClient.get('/commission-requests', {
+        params,
+      }),
+    COMMISSION_MESSAGES.TOAST_FETCH_ERROR,
+  );
+}
+
 
 export function getCommissionRequestByIdApi(
   id: string,
@@ -63,3 +80,12 @@ export function getCommissionRequestByIdApi(
   );
 }
 
+export function reviewCommissionRequestApi(
+  id: string,
+  payload: ReviewCommissionPayload,
+): Promise<CommissionRequestItem> {
+  return executeApiCall(
+    () => apiClient.patch(`/commission-requests/${id}/review`, payload),
+    COMMISSION_MESSAGES.TOAST_REVIEW_ERROR,
+  );
+}
