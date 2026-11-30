@@ -5,6 +5,7 @@ import type {
   CreatePropertyRepoInput,
   UpdatePropertyRepoInput,
   PropertyRecord,
+  PropertyDealSummary,
 } from './types.js';
 
 
@@ -26,13 +27,43 @@ const dealSummarySelect = {
       email: true,
     },
   },
-  commissionRequest: {
+  commissionRequests: {
     select: {
       id: true,
       status: true,
     },
+    orderBy: { createdAt: 'desc' as const },
+    take: 1,
   },
 } as const;
+
+// prisma gives commissionRequests as array but we only need the latest one
+// so this helper picks the first item from the array
+type RawDealRow = {
+  id: string;
+  dealPrice: number;
+  status: string;
+  createdAt: Date;
+  buyer?: { id: string; name: string; email: string } | null;
+  commissionRequests: { id: string; status: string }[];
+};
+
+function normaliseDeal(raw: RawDealRow): PropertyDealSummary {
+  const { commissionRequests, buyer, status, ...rest } = raw;
+  return {
+    ...rest,
+    status: status as PropertyDealSummary['status'],
+    buyer: buyer ?? undefined,
+    commissionRequest: commissionRequests[0] ?? null,
+  };
+}
+
+function normaliseProperty(property: { deals?: RawDealRow[]; [key: string]: unknown }): PropertyRecord {
+  return {
+    ...property,
+    deals: property.deals ? property.deals.map(normaliseDeal) : undefined,
+  } as PropertyRecord;
+}
 
 const propertyInclude = {
   createdBy: { select: auditUserSelect },
@@ -50,7 +81,7 @@ export interface FindAllPropertiesOptions {
 }
 
 
-export const findAll = (
+export const findAll = async (
   options: FindAllPropertiesOptions = {},
 ): Promise<PropertyRecord[]> => {
   const {
@@ -60,7 +91,7 @@ export const findAll = (
     sortDirection = SORT_DIRECTION.ASC,
   } = options;
 
-  return prisma.property.findMany({
+  const rows = await prisma.property.findMany({
     where: {
       ...(status ? { status } : {}),
       ...(search
@@ -74,14 +105,16 @@ export const findAll = (
     },
     orderBy: { [sortField]: sortDirection },
     include: propertyInclude,
-  }) as Promise<PropertyRecord[]>;
+  });
+  return rows.map(normaliseProperty);
 };
 
-export const findById = (id: string): Promise<PropertyRecord | null> => {
-  return prisma.property.findUnique({
+export const findById = async (id: string): Promise<PropertyRecord | null> => {
+  const row = await prisma.property.findUnique({
     where: { id },
     include: propertyInclude,
-  }) as Promise<PropertyRecord | null>;
+  });
+  return row ? normaliseProperty(row) : null;
 };
 
 export const findByTitle = (title: string): Promise<PropertyRecord | null> => {
@@ -106,10 +139,10 @@ export const findByAddress = (address: string): Promise<PropertyRecord | null> =
   }) as Promise<PropertyRecord | null>;
 };
 
-export const createRecord = (
+export const createRecord = async (
   data: CreatePropertyRepoInput,
 ): Promise<PropertyRecord> => {
-  return prisma.property.create({
+  const row = await prisma.property.create({
     data: {
       title: data.title,
       address: data.address,
@@ -118,14 +151,15 @@ export const createRecord = (
       updatedById: data.updatedById,
     },
     include: propertyInclude,
-  }) as Promise<PropertyRecord>;
+  });
+  return normaliseProperty(row);
 };
 
-export const updateRecord = (
+export const updateRecord = async (
   id: string,
   data: UpdatePropertyRepoInput,
 ): Promise<PropertyRecord> => {
-  return prisma.property.update({
+  const row = await prisma.property.update({
     where: { id },
     data: {
       ...(data.title !== undefined ? { title: data.title } : {}),
@@ -134,14 +168,16 @@ export const updateRecord = (
       updatedById: data.updatedById,
     },
     include: propertyInclude,
-  }) as Promise<PropertyRecord>;
+  });
+  return normaliseProperty(row);
 };
 
-export const deleteRecord = (id: string): Promise<PropertyRecord> => {
-  return prisma.property.delete({
+export const deleteRecord = async (id: string): Promise<PropertyRecord> => {
+  const row = await prisma.property.delete({
     where: { id },
     include: propertyInclude,
-  }) as Promise<PropertyRecord>;
+  });
+  return normaliseProperty(row);
 };
 
 export const countActiveOrClosedDeals = (propertyId: string): Promise<number> => {

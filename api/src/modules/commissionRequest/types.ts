@@ -51,6 +51,10 @@ export interface CommissionRequestRecord {
   amount: number;
   percentage: number;
   status: CommissionRequestStatus;
+  rejectionComment?: string | null;
+  reviewedAt?: Date | null;
+  reviewedById?: string | null;
+  reviewedBy?: AuditUser | null;
   createdAt: Date;
   createdById: string | null;
   createdBy?: AuditUser | null;

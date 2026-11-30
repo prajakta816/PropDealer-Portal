@@ -32,7 +32,7 @@ export const listCommissionRequestsQuerySchema = z.object({
   query: z.object({
     status: z
       .enum([
-        COMMISSION_REQUEST_STATUS.PENDING,
+        COMMISSION_REQUEST_STATUS.ACTIVE,
         COMMISSION_REQUEST_STATUS.APPROVED,
         COMMISSION_REQUEST_STATUS.REJECTED,
       ])
@@ -54,9 +54,30 @@ export const listCommissionRequestsQuerySchema = z.object({
   }),
 });
 
+export const reviewCommissionRequestSchema = z
+  .object({
+    action: z.enum([
+      COMMISSION_REQUEST_STATUS.APPROVED,
+      COMMISSION_REQUEST_STATUS.REJECTED,
+    ]),
+    comment: z.string().trim().optional(),
+  })
+  .refine(
+    (data) =>
+      data.action !== COMMISSION_REQUEST_STATUS.REJECTED ||
+      Boolean(data.comment && data.comment.length > 0),
+    {
+      message: MESSAGES.ERROR.REJECTION_COMMENT_REQUIRED,
+      path: ['comment'],
+    },
+  );
+
 export type CreateCommissionRequestInput = z.infer<
   typeof createCommissionRequestSchema
 >;
 export type ListCommissionRequestsQueryInput = z.infer<
   typeof listCommissionRequestsQuerySchema
 >['query'];
+export type ReviewCommissionRequestInput = z.infer<
+  typeof reviewCommissionRequestSchema
+>;
