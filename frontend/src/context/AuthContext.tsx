@@ -11,7 +11,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [token, setToken] = useState<string | null>(()=>localStorage.getItem('accessToken'));
 
-  //during cookie 
+  //old cookie approach - not using right now
   // useEffect(()=>{
   //   const getLoggedInUser = async()=>{
   //       try{
@@ -113,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         token,
-        isAuthenticated: Boolean(user),//its used to chekc whether the user is logged in or not. If user is not null, it means the user is authenticated, and the value will be true. If user is null, it means no user is logged in, and the value will be false.
+        isAuthenticated: Boolean(user), // true if user is logged in, false if not
         isLoading,
         login,
         logout,

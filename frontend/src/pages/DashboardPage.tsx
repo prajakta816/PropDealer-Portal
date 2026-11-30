@@ -1,8 +1,10 @@
-import { Box, Button, Card, CardContent, Container, Typography, } from '@mui/material'
+import { useEffect, useState } from 'react'
+import { Box, Button, Card, CardContent, CircularProgress, Container, Typography, } from '@mui/material'
 import { Apartment, ArrowForward, Assessment, Group, ReceiptLong, } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAuth } from '../context'
 import { ROLES, type UserRole } from '../constants/roles'
+import { getDashboardStatsApi, type DashboardStats } from '../api/dashboardApi'
 
 interface QuickCard {
   title: string
@@ -112,10 +114,70 @@ function getRoleCards(role?: UserRole): QuickCard[] {
   }
 }
 
+interface StatItem {
+  label: string
+  value: number
+}
+
+function getStatItems(role: UserRole | undefined, stats: DashboardStats | null): StatItem[] {
+  if (!stats) return []
+
+  switch (role) {
+    case ROLES.ADMIN:
+      return [
+        { label: 'Total Users', value: stats.totalUsers ?? 0 },
+        { label: 'Total Buyers', value: stats.totalBuyers ?? 0 },
+        { label: 'Properties', value: stats.totalProperties ?? 0 },
+        { label: 'Closed Deals', value: stats.closedDeals ?? 0 },
+        { label: 'Pending Invoices', value: stats.pendingInvoices ?? 0 },
+        { label: 'Paid Invoices', value: stats.paidInvoices ?? 0 },
+      ]
+    case ROLES.AGENT:
+      return [
+        { label: 'Properties', value: stats.totalProperties ?? 0 },
+        { label: 'My Closed Deals', value: stats.myClosedDeals ?? 0 },
+        { label: 'Active Commissions', value: stats.myActiveCommissions ?? 0 },
+        { label: 'Approved Commissions', value: stats.myApprovedCommissions ?? 0 },
+        { label: 'Pending Invoices', value: stats.myPendingInvoices ?? 0 },
+        { label: 'Paid Invoices', value: stats.myPaidInvoices ?? 0 },
+      ]
+    case ROLES.COMMISSION_MANAGER:
+      return [
+        { label: 'Active Requests', value: stats.activeCommissions ?? 0 },
+        { label: 'Approved Requests', value: stats.approvedCommissions ?? 0 },
+        { label: 'Rejected Requests', value: stats.rejectedCommissions ?? 0 },
+        { label: 'Pending Invoices', value: stats.pendingInvoices ?? 0 },
+        { label: 'Paid Invoices', value: stats.paidInvoices ?? 0 },
+      ]
+    default:
+      return []
+  }
+}
+
 export function DashboardPage() {
   const { user } = useAuth()
   const isAdmin = user?.role === ROLES.ADMIN
   const quickCards = getRoleCards(user?.role)
+
+  const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [isLoadingStats, setIsLoadingStats] = useState<boolean>(true)
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      setIsLoadingStats(true)
+      try {
+        const data = await getDashboardStatsApi()
+        setStats(data)
+      } catch {
+        setStats(null)
+      } finally {
+        setIsLoadingStats(false)
+      }
+    }
+    fetchStats()
+  }, [])
+
+  const statItems = getStatItems(user?.role, stats)
 
   return (
     <Box className="flex-1 bg-slate-50 p-6 md:p-8">
@@ -143,6 +205,32 @@ export function DashboardPage() {
             </Button>
           )}
         </Box>
+
+        {/* Live Database Stats */}
+        {isLoadingStats ? (
+          <Box className="mb-8 flex justify-center py-4">
+            <CircularProgress size={28} />
+          </Box>
+        ) : (
+          statItems.length > 0 && (
+            <Box className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {statItems.map((item) => (
+                <Card
+                  key={item.label}
+                  elevation={0}
+                  className="rounded-2xl border border-slate-200 bg-white p-4"
+                >
+                  <Typography variant="caption" className="font-medium text-slate-500">
+                    {item.label}
+                  </Typography>
+                  <Typography variant="h4" className="!mt-1 !font-bold !text-slate-900">
+                    {item.value}
+                  </Typography>
+                </Card>
+              ))}
+            </Box>
+          )
+        )}
 
         <Box className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${isAdmin ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
           {quickCards.map((card) => {

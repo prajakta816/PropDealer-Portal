@@ -80,12 +80,10 @@ export function LoginPage() {
     }
 
     setIsSubmitting(true)
-    await new Promise((resolve) => setTimeout(resolve, 2000))
     try {
       const result = await login(email, password)
       if (result.success) {
         setSuccessToast(true)
-        await new Promise((resolve) => setTimeout(resolve, 800))//wait for the toast to be visible for few second
         const state = location.state as LocationState | null
         const destination = state?.from?.pathname || '/dashboard'
         navigate(destination, { replace: true })
@@ -95,7 +93,7 @@ export function LoginPage() {
     } catch {
       setErrorMessage('An unexpected error occurred while connecting. Please try again.')
     } finally {
-      setIsSubmitting(false)//why we written inside the finaly block is because if the login fails or succeeds we want to set the isSubmitting to false so that the user can try again or continue using the app
+      setIsSubmitting(false) // let user try again
     }
   }
 

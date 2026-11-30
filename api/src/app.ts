@@ -9,6 +9,7 @@ import buyersRouter from './modules/buyers/routes.js';
 import propertiesRouter from './modules/property/routes.js';
 import dealsRouter from './modules/deal/routes.js';
 import commissionRequestsRouter from './modules/commissionRequest/routes.js';
+import dashboardRouter from './modules/dashboard/dashboard.routes.js';
 import invoicesRouter from './modules/invoice/routes.js';
 
 import { prisma } from '../prisma/prisma.js';
@@ -80,6 +81,8 @@ app.use('/api/deals', dealsRouter);
 // commission requests routes
 app.use('/api/commission-requests', commissionRequestsRouter);
 
+// dashboard routes
+app.use('/api/dashboard', dashboardRouter);
 app.use('/api/invoices', invoicesRouter);
 
 // error handler at the end

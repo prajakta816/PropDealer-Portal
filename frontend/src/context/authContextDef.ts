@@ -11,5 +11,4 @@ export interface AuthContextType {
   hasRole: (allowedRoles: UserRole[]) => boolean
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined)//AuthContext is a React context that holds the authentication state and functions for the application            
-                                         //So TypeScript knows exactly what data exists inside the context.
+export const AuthContext = createContext<AuthContextType | undefined>(undefined) // holds auth state for the whole app
