@@ -2,6 +2,8 @@ export const MESSAGES = {
   SUCCESS: {
     SERVER_RUNNING: 'Server running successfully',
     USER_CREATED: 'User created successfully',
+    USER_UPDATED: 'User updated successfully',
+    USER_DELETED: 'User deleted successfully',
     BUYER_CREATED: 'Buyer created successfully',
     USERS_RETRIEVED: 'Users retrieved successfully',
     LOGIN_SUCCESS: 'Login successful',
@@ -69,5 +71,8 @@ export const MESSAGES = {
     COMMISSION_AMOUNT_INVALID: 'Commission amount must be greater than zero and cannot exceed the deal closed price.',
     COMMISSION_PERCENTAGE_INVALID: 'Commission percentage must be greater than 0% and cannot exceed 100%.',
     COMMISSION_ONLY_AGENT_ALLOWED: 'Only the agent who closed this deal can raise a commission request.',
+
+    CANNOT_DELETE_SELF: 'You cannot delete your own account.',
+    USER_HAS_DEPENDENCIES: 'Cannot delete this user because they have associated deals, requests, or invoices.',
   },
 } as const;

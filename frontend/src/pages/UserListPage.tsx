@@ -4,28 +4,16 @@ import { Add, ArrowBack, BadgeOutlined, Close, DeleteOutlined, EditOutlined, Ema
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid'
 import { Link as RouterLink } from 'react-router-dom'
 
-import { USERS_STORAGE_KEY, hashPassword, useAuth, type User, type StoredUser, } from '../context'
+import { useAuth, type User } from '../context'
 import { ROLES, type UserRole } from '../constants/roles'
 
-import { createUserApi , getAllUserApi} from '../api/usersApi'
+import { createUserApi, deleteUserApi, getAllUserApi, updateUserApi } from '../api/usersApi'
 
 const ROLE_COLORS: Record<UserRole, 'primary' | 'success' | 'secondary' | 'warning'> = {
   [ROLES.ADMIN]: 'primary',
   [ROLES.AGENT]: 'success',
   [ROLES.COMMISSION_MANAGER]: 'secondary',
   [ROLES.BUYER]: 'warning',
-}
-
-function loadUsers(): User[] {
-  const rawData = localStorage.getItem(USERS_STORAGE_KEY)
-  if (rawData) {
-    try {
-      return JSON.parse(rawData) as User[]
-    } catch {
-      return []
-    }
-  }
-  return []
 }
 
 const ROLE_GRADIENTS: Record<UserRole, string> = {
@@ -89,22 +77,22 @@ export function UserListPage() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [userToDelete, setUserToDelete] = useState<User | null>(null)
 
-  // Search and filter state
+  // search and filter
   const [searchQuery, setSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState<string>('all')
 
-  // Sorting state
+  // sorting
   const [sortField, setSortField] = useState<SortField>('name')
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
 
   
-  // Field-specific validation error states
+  // validation errors for each field
   const [nameError, setNameError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null)
 
-  // Filter users by search query (name/email) and role filter
+  // filter users by what they searched
   const query = searchQuery.trim().toLowerCase()
 
   const filteredUsers = users.filter((user) => {
@@ -119,7 +107,7 @@ export function UserListPage() {
     return matchesSearch && matchesRole
   })
 
-  // Sort a copy of the filtered results
+  // sort the filtered list
   const sortedUsers = [...filteredUsers].sort((a, b) => {
     let result = 0
 
@@ -138,7 +126,7 @@ export function UserListPage() {
     return sortDirection === 'asc' ? result : -result
   })
 
-  // Reset filters and sorting to defaults
+  // reset everything back to default
   const handleClearFilters = () => {
     setSearchQuery('')
     setRoleFilter('all')
@@ -198,17 +186,22 @@ export function UserListPage() {
     resetForm()
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!userToDelete) return
-    const rawData = localStorage.getItem(USERS_STORAGE_KEY)
-    const existing: StoredUser[] = rawData ? JSON.parse(rawData) : []
-    const updated = existing.filter((u) => u.id !== userToDelete.id)
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updated))
-    setUsers(loadUsers())
-    setToastSeverity('success')
-    setToastMessage(`${userToDelete.name} has been deleted.`)
-    setDeleteConfirmOpen(false)
-    setUserToDelete(null)
+    try {
+      await deleteUserApi(userToDelete.id, userToDelete.role)
+      setUsers((prev) => prev.filter((u) => u.id !== userToDelete.id))
+      setToastSeverity('success')
+      setToastMessage(`${userToDelete.name} has been deleted.`)
+    } catch (error: unknown) {
+      setToastSeverity('error')
+      setToastMessage(
+        error instanceof Error ? error.message : 'Failed to delete user.',
+      )
+    } finally {
+      setDeleteConfirmOpen(false)
+      setUserToDelete(null)
+    }
   }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -317,53 +310,19 @@ export function UserListPage() {
       }
 
       if (modalMode === 'edit' && selectedUser) {
-        const rawData = localStorage.getItem(USERS_STORAGE_KEY)
-        const existingUsers: StoredUser[] = rawData
-          ? JSON.parse(rawData)
-          : []
+        await updateUserApi(selectedUser.id, {
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          role,
+          ...(password ? { password } : {}),
+        })
 
-        const emailExists = existingUsers.some(
-          (u) =>
-            u.email.trim().toLowerCase() ===
-              email.trim().toLowerCase() &&
-            u.id !== selectedUser.id
-        )
-
-        if (emailExists) {
-          setErrorMessage(
-            'Another user with this email already exists.'
-          )
-          return
-        }
-
-        const updatedUsers = await Promise.all(
-          existingUsers.map(async (u) => {
-            if (u.id !== selectedUser.id) {
-              return u
-            }
-
-            return {
-              ...u,
-              name: name.trim(),
-              email: email.trim().toLowerCase(),
-              role,
-              passwordHash: password
-                ? await hashPassword(password)
-                : u.passwordHash,
-            }
-          })
-        )
-
-        localStorage.setItem(
-          USERS_STORAGE_KEY,
-          JSON.stringify(updatedUsers)
-        )
-
-        setUsers(loadUsers())
+        const refreshedUsers = await getAllUserApi()
+        setUsers(refreshedUsers)
 
         setToastSeverity('success')
         setToastMessage(
-          `${name.trim()} has been updated successfully.`
+          `${name.trim()} has been updated successfully.`,
         )
 
         closeModal()

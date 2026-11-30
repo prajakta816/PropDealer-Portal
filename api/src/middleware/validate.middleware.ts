@@ -7,7 +7,7 @@ export const validate = (schema: ZodTypeAny, mode: 'body' | 'request' = 'body') 
   return (req: Request, res: Response, next: NextFunction) => {
 
     const input = mode === 'request'
-      ? { params: req.params, body: req.body }
+      ? { params: req.params, body: req.body, query: req.query }
       : req.body;
 
     const result = schema.safeParse(input);
@@ -24,11 +24,16 @@ export const validate = (schema: ZodTypeAny, mode: 'body' | 'request' = 'body') 
     }
 
     if (mode === 'request') {
-      const data = result.data as { params: Record<string, string>; body: unknown };
+      const data = result.data as {
+        params?: Record<string, string>;
+        body?: unknown;
+      };
       if (data.params) {
         req.params = data.params;
       }
-      req.body = data.body;
+      if (data.body !== undefined) {
+        req.body = data.body;
+      }
     } else {
       req.body = result.data;
     }

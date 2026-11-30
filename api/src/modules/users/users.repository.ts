@@ -110,3 +110,76 @@ export const createBuyer = (buyerData: CreateBuyerRepositoryInput) => {
     },
   });
 };
+
+export const findUserById = (id: string) => {
+  return prisma.user.findUnique({ where: { id } });
+};
+
+export const findBuyerById = (id: string) => {
+  return prisma.buyer.findUnique({ where: { id } });
+};
+
+export const updateUserById = (
+  id: string,
+  data: {
+    name?: string;
+    email?: string;
+    passwordHash?: string;
+    role?: 'Admin' | 'Agent' | 'CommissionManager';
+    updatedById: string;
+  },
+) => {
+  return prisma.user.update({
+    where: { id },
+    data,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+      createdById: true,
+      updatedAt: true,
+      updatedById: true,
+    },
+  });
+};
+
+export const updateBuyerById = (
+  id: string,
+  data: {
+    name?: string;
+    email?: string;
+    updatedById: string;
+  },
+) => {
+  return prisma.buyer.update({
+    where: { id },
+    data,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      createdAt: true,
+      createdById: true,
+      updatedAt: true,
+      updatedById: true,
+    },
+  });
+};
+
+export const deleteUserById = (id: string) => {
+  return prisma.user.delete({ where: { id } });
+};
+
+export const deleteBuyerById = (id: string) => {
+  return prisma.buyer.delete({ where: { id } });
+};
+
+// export const deleteUserById = (id: string) => {
+//   return prisma.user.delete({ where: { id } });
+// };
+
+// export const deleteBuyerById = (id: string) => {
+//   return prisma.buyer.delete({ where: { id } });
+// };
