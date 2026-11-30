@@ -1,5 +1,5 @@
 export const COMMISSION_REQUEST_STATUS = {
-  PENDING: 'Pending',
+  ACTIVE: 'Active',
   APPROVED: 'Approved',
   REJECTED: 'Rejected',
 } as const;

@@ -27,6 +27,7 @@ export const MESSAGES = {
     DEALS_RETRIEVED: 'Deals retrieved successfully',
 
     COMMISSION_REQUEST_CREATED: 'Commission request submitted successfully',
+    COMMISSION_REQUEST_REVIEWED: 'Commission request reviewed successfully',
     COMMISSION_REQUEST_RETRIEVED: 'Commission request retrieved successfully',
     COMMISSION_REQUESTS_RETRIEVED: 'Commission requests retrieved successfully',
   },
@@ -69,5 +70,9 @@ export const MESSAGES = {
     COMMISSION_AMOUNT_INVALID: 'Commission amount must be greater than zero and cannot exceed the deal closed price.',
     COMMISSION_PERCENTAGE_INVALID: 'Commission percentage must be greater than 0% and cannot exceed 100%.',
     COMMISSION_ONLY_AGENT_ALLOWED: 'Only the agent who closed this deal can raise a commission request.',
+    COMMISSION_ALREADY_APPROVED: 'A commission request for this property has already been approved.',
+    COMMISSION_ACTIVE_EXISTS: 'An active commission request for this property is currently pending review.',
+    REJECTION_COMMENT_REQUIRED: 'A rejection comment is mandatory when rejecting a commission request.',
+    COMMISSION_NOT_ACTIVE: 'Only commission requests in Active state can be reviewed.',
   },
 } as const;

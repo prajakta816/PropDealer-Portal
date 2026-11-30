@@ -7,6 +7,7 @@ import { DashboardPage } from '../pages/DashboardPage'
 import { UserListPage } from '../pages/UserListPage'
 import { PropertyListPage } from '../pages/PropertyListPage'
 import { AgentCommissionListPage } from '../pages/AgentCommissionListPage';
+import { CommissionManagerListPage } from '../pages/CommissionManagerListPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { MasterDataPage } from '../pages/MasterDataPage'
 import { BuyerListPage } from '../pages/BuyerListPage'
@@ -104,10 +105,7 @@ function AppRoutes() {
             path="/commissions"
             element={
               <ProtectedRoute allowedRoles={[ROLES.COMMISSION_MANAGER]}>
-                <PlaceholderPage
-                  title="Commission Tracking"
-                  description="Payout schedules, calculations, and agent commission disbursement ledgers."
-                />
+                <CommissionManagerListPage />
               </ProtectedRoute>
             }
           />

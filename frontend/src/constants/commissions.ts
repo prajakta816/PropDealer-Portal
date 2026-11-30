@@ -2,7 +2,7 @@ import type { AuditUserInfo } from './properties';
 
 
 export const COMMISSION_REQUEST_STATUS = {
-  PENDING: 'Pending',
+  ACTIVE: 'Active',
   APPROVED: 'Approved',
   REJECTED: 'Rejected',
 } as const;
@@ -14,8 +14,8 @@ export const COMMISSION_STATUS_CONFIG: Record<
   CommissionRequestStatus,
   { label: string; color: 'warning' | 'success' | 'error' | 'default' }
 > = {
-  Pending: {
-    label: 'Pending',
+  Active: {
+    label: 'Active',
     color: 'warning',
   },
   Approved: {
@@ -76,6 +76,10 @@ export interface CommissionRequestItem {
   amount: number;
   percentage: number;
   status: CommissionRequestStatus;
+  rejectionComment?: string | null;
+  reviewedAt?: string | null;
+  reviewedById?: string | null;
+  reviewedBy?: AuditUserInfo | null;
   createdAt: string;
   createdById?: string | null;
   createdBy?: AuditUserInfo | null;
@@ -147,6 +151,7 @@ export const COMMISSION_MESSAGES = {
   TOOLTIP_VIEW_DETAILS: 'View Commission Details',
   TOOLTIP_CANNOT_RAISE_ALREADY_EXISTS: 'Commission request has already been raised for this deal.',
   COL_PROPERTY: 'Property',
+  COL_AGENT: 'Agent',
   COL_BUYER: 'Buyer',
   COL_DEAL_PRICE: 'Deal Price',
   COL_AMOUNT: 'Commission Amount',
@@ -160,13 +165,50 @@ export const COMMISSION_MESSAGES = {
   TOAST_CREATE_ERROR: 'Failed to submit commission request.',
   TOAST_FETCH_ERROR: 'Unable to retrieve commission requests.',
   TOAST_PROPERTY_DEALS_ERROR: 'Unable to retrieve deals for this property.',
+
+  // Manager Actions & Review
+  ACTION_APPROVE: 'Approve',
+  ACTION_REJECT: 'Reject',
+  BUTTON_APPROVE: 'Approve',
+  BUTTON_REJECT: 'Reject',
+  BUTTON_CONFIRM_REJECT: 'Confirm Rejection',
+  LABEL_REJECTION_COMMENT: 'Reason for Rejection',
+  LABEL_REJECTION_COMMENT_PLACEHOLDER: 'Enter the reason for rejecting this commission request...',
+  LABEL_REVIEWED_BY: 'Reviewed By',
+  LABEL_REVIEWED_ON: 'Reviewed On',
+  LABEL_REJECTION_REASON: 'Rejection Reason',
+  VALIDATION_REJECTION_COMMENT_REQUIRED: 'A reason is mandatory when rejecting a commission request.',
+
+  // Manager Page
+  MANAGER_PAGE_TITLE: 'Commission Requests Management',
+  MANAGER_PAGE_SUBTITLE: 'Review, approve, or reject commission requests submitted by agents.',
+
+  // Dialog Titles
+  REVIEW_DIALOG_TITLE: 'Commission Request Review',
+  REJECT_CONFIRM_TITLE: 'Reject Commission Request',
+
+  // Review Toasts
+  TOAST_APPROVE_SUCCESS: 'Commission request approved successfully.',
+  TOAST_REJECT_SUCCESS: 'Commission request rejected successfully.',
+  TOAST_REVIEW_ERROR: 'Failed to process commission review.',
+
+  // Property List Badges & Tooltips
+  BADGE_COMMISSION_ACTIVE: 'Commission: Under Review',
+  BADGE_COMMISSION_APPROVED: 'Commission: Approved',
+  BADGE_COMMISSION_REJECTED: 'Commission: Rejected',
+  TOOLTIP_CANNOT_RAISE_ACTIVE: 'A commission request is currently under review.',
+  TOOLTIP_CANNOT_RAISE_APPROVED: 'Commission has already been approved for this property.',
+
+  // Review Dialog Info Labels
+  LABEL_COMMISSION_APPROVED: 'Commission Approved',
+  MANAGER_NAV_ITEM: 'Commission Requests Management',
 } as const;
 
 export const COMMISSION_STATUS_FILTER_OPTIONS = [
   { value: 'all', label: COMMISSION_MESSAGES.FILTER_ALL_STATUS },
   {
-    value: COMMISSION_REQUEST_STATUS.PENDING,
-    label: COMMISSION_STATUS_CONFIG[COMMISSION_REQUEST_STATUS.PENDING].label,
+    value: COMMISSION_REQUEST_STATUS.ACTIVE,
+    label: COMMISSION_STATUS_CONFIG[COMMISSION_REQUEST_STATUS.ACTIVE].label,
   },
   {
     value: COMMISSION_REQUEST_STATUS.APPROVED,
