@@ -7,6 +7,7 @@ import { DashboardPage } from '../pages/DashboardPage'
 import { UserListPage } from '../pages/UserListPage'
 import { PropertyListPage } from '../pages/PropertyListPage'
 import { AgentCommissionListPage } from '../pages/AgentCommissionListPage';
+import { InvoiceListPage } from '../pages/InvoiceListPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { MasterDataPage } from '../pages/MasterDataPage'
 import { BuyerListPage } from '../pages/BuyerListPage'
@@ -115,11 +116,8 @@ function AppRoutes() {
           <Route
             path="/invoices"
             element={
-              <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.AGENT]}>
-                <PlaceholderPage
-                  title="Invoices & Billing"
-                  description="Generated property transaction receipts and customer billing."
-                />
+              <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.COMMISSION_MANAGER, ROLES.AGENT]}>
+                <InvoiceListPage />
               </ProtectedRoute>
             }
           />
