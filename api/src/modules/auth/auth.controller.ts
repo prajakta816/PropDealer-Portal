@@ -18,7 +18,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
 
     const result = await loginService(logindata);
 
-    //creating the cookie of token 
+    // tried cookie approach but using localStorage for now
     // res.cookie('accessToken', result.token, {
     //   httpOnly: true,
     //   sameSite: 'lax',
@@ -41,7 +41,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
       typeof error.statusCode === 'number'
     ) {
       const statusCode = error.statusCode;
-      //code of clear cookiw after the error
+      // also tried clearing cookie on 401 but removed
       // if (statusCode ===StatusCodes.UNAUTHORIZED) {     
       //    res.clearCookie('accessToken', {
       //    httpOnly: true,

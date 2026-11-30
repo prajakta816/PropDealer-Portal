@@ -10,7 +10,7 @@ interface SidebarProps {
   isCollapsed?: boolean
 }
 
-// Sidebar width constants as per requirement
+// sidebar width values
 const EXPANDED_WIDTH = 240
 const COLLAPSED_WIDTH = 64
 
@@ -103,7 +103,7 @@ function Sidebar({ role, isCollapsed = false }: SidebarProps) {
                 const Icon = item.icon
                 const isSelected = location.pathname === item.path
 
-                // Button element rendering the menu item icon and conditional text
+                // the button with icon and text
                 const itemButton = (
                   <ListItemButton
                     key={item.path}

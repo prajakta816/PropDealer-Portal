@@ -9,10 +9,10 @@ function PublicHeader() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // Track the active section on the page: 'home' | 'features' | 'about'
+  // which section is active right now
   const [activeSection, setActiveSection] = useState<'home' | 'features' | 'about'>('home')
 
-  // Detect which section is currently on screen while scrolling
+  // figure out which section user scrolled to
   useEffect(() => {
     if (location.pathname !== '/') {
       return
@@ -44,7 +44,7 @@ function PublicHeader() {
     }
   }, [location.pathname])
 
-  // Helper to scroll smoothly to a section on click
+  // scroll to a section when clicking nav links
   const scrollToSection = (sectionId: 'home' | 'features' | 'about') => {
     setActiveSection(sectionId)
 
@@ -73,7 +73,7 @@ function PublicHeader() {
     }
   }
 
-  // Hide the Login button if already on the /login page
+  // dont show login button if already on login page
   const isLoginPage = location.pathname === '/login'
 
   return (

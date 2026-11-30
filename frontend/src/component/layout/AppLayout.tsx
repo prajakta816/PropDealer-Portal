@@ -19,7 +19,7 @@ function AppLayout({ role, userName }: AppLayoutProps) {
 
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false)
 
-  // Function to toggle sidebar state on double clicking the main content area
+  // double click on main area to toggle sidebar
   const handleDoubleClick = () => {
     setIsCollapsed((prevState) => !prevState)
   }
