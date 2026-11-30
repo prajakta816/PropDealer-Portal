@@ -2,7 +2,6 @@ import { useState, useEffect, type FormEvent } from 'react'
 import { Alert, Avatar, Box, Button, Chip, CircularProgress, Container, Dialog, DialogContent, DialogTitle, FormControl, IconButton, InputAdornment, MenuItem, Select, Snackbar, TextField, Tooltip, Typography, } from '@mui/material'
 import { Add, BadgeOutlined, Close, EditOutlined, EmailOutlined, FilterList, KeyOutlined, Person, PersonOutlined, RestartAlt, Search, Visibility, VisibilityOff, VisibilityOutlined, } from '@mui/icons-material'
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid'
-import { Link as RouterLink } from 'react-router-dom'
 
 import { useAuth, type User } from '../context'
 import { ROLES, type UserRole } from '../constants/roles'
