@@ -9,6 +9,7 @@ import buyersRouter from './modules/buyers/routes.js';
 import propertiesRouter from './modules/property/routes.js';
 import dealsRouter from './modules/deal/routes.js';
 import commissionRequestsRouter from './modules/commissionRequest/routes.js';
+import invoicesRouter from './modules/invoice/routes.js';
 
 import { prisma } from '../prisma/prisma.js';
 
@@ -22,7 +23,7 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-// Root endpoint
+// just a test route
 app.get('/', (req, res) => {
   res.status(StatusCodes.OK).json({
     status: 'success',
@@ -30,7 +31,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// API health check
+// health check route
 app.get('/api/health', (req, res) => {
   res.status(StatusCodes.OK).json({
     status: 'success',
@@ -38,7 +39,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Database health check
+// check if db is connected
 app.get('/api/health/db', async (req, res) => {
   try {
     const users = await prisma.$queryRaw`SELECT 1 AS connected`;
@@ -58,7 +59,7 @@ app.get('/api/health/db', async (req, res) => {
   }
 });
 
-// User routes
+// user routes
 app.use('/api/users', usersRouter);
 
 //auth routes
@@ -79,8 +80,9 @@ app.use('/api/deals', dealsRouter);
 // commission requests routes
 app.use('/api/commission-requests', commissionRequestsRouter);
 
+app.use('/api/invoices', invoicesRouter);
 
-// Error handling middleware
+// error handler at the end
 app.use(errorHandler);
 
 export default app;

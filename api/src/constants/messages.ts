@@ -30,6 +30,11 @@ export const MESSAGES = {
     COMMISSION_REQUEST_REVIEWED: 'Commission request reviewed successfully',
     COMMISSION_REQUEST_RETRIEVED: 'Commission request retrieved successfully',
     COMMISSION_REQUESTS_RETRIEVED: 'Commission requests retrieved successfully',
+
+    INVOICE_CREATED: 'Invoice generated successfully',
+    INVOICES_RETRIEVED: 'Invoices retrieved successfully',
+    INVOICE_RETRIEVED: 'Invoice retrieved successfully',
+    INVOICE_MARKED_PAID: 'Invoice marked as paid successfully',
   },
 
   ERROR: {
@@ -74,5 +79,11 @@ export const MESSAGES = {
     COMMISSION_ACTIVE_EXISTS: 'An active commission request for this property is currently pending review.',
     REJECTION_COMMENT_REQUIRED: 'A rejection comment is mandatory when rejecting a commission request.',
     COMMISSION_NOT_ACTIVE: 'Only commission requests in Active state can be reviewed.',
+
+    INVOICE_NOT_FOUND: 'Invoice not found.',
+    INVOICE_REQUEST_NOT_APPROVED: 'An invoice can only be generated for an Approved commission request.',
+    INVOICE_ALREADY_EXISTS: 'An invoice has already been generated for this commission request or property.',
+    INVOICE_ALREADY_PAID: 'This invoice has already been marked as Paid and is locked.',
+    INVOICE_PAYMENT_REFERENCE_REQUIRED: 'A payment reference or comment is required when marking an invoice as Paid.',
   },
 } as const;
