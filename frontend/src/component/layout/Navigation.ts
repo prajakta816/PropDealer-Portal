@@ -1,4 +1,4 @@
-import { Assessment, Business, Dashboard, Group, ManageAccounts, ReceiptLong, Settings, Tune, } from '@mui/icons-material'
+import { Assessment, Business, Dashboard, Group, ReceiptLong, Tune, } from '@mui/icons-material'
 import type { SvgIconComponent } from '@mui/icons-material'
 
 import { ROLES, type UserRole } from '../../constants/roles'
@@ -45,24 +45,24 @@ export const navigationSections: NavigationSection[] = [
         icon: Group,
         allowedRoles: [ROLES.ADMIN],
       },
-      {
-        label: 'Agents',
-        path: '/agents',
-        icon: Group,
-        allowedRoles: [ROLES.ADMIN],
-      },
+      // {
+      //   label: 'Agents',
+      //   path: '/agents',
+      //   icon: Group,
+      //   allowedRoles: [ROLES.ADMIN],
+      // },
       {
         label: 'Buyers',
         path: '/buyers',
         icon: Group,
-        allowedRoles: [ROLES.ADMIN, ROLES.AGENT],
+        allowedRoles: [ROLES.AGENT],
       },
-      {
-        label: 'Commission Managers',
-        path: '/commission-managers',
-        icon: ManageAccounts,
-        allowedRoles: [ROLES.ADMIN],
-      },
+      // {
+      //   label: 'Commission Managers',
+      //   path: '/commission-managers',
+      //   icon: ManageAccounts,
+      //   allowedRoles: [ROLES.ADMIN],
+      // },
       {
         label: 'Properties',
         path: '/properties',
@@ -105,12 +105,12 @@ export const navigationSections: NavigationSection[] = [
         icon: Tune,
         allowedRoles: [ROLES.ADMIN],
       },
-      {
-        label: 'App Management',
-        path: '/app-management',
-        icon: Settings,
-        allowedRoles: [ROLES.ADMIN],
-      },
+      // {
+      //   label: 'App Management',
+      //   path: '/app-management',
+      //   icon: Settings,
+      //   allowedRoles: [ROLES.ADMIN],
+      // },
     ],
   },
 ]

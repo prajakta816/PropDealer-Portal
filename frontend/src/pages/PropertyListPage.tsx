@@ -523,7 +523,7 @@ export function PropertyListPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 560,
+      width: 150,
       sortable: false,
       align: 'center',
       headerAlign: 'center',
@@ -567,18 +567,18 @@ export function PropertyListPage() {
               onClick={() => openDealHistory(property)}
               sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
             >
-              Create/View Deals
+              {/* Create/View Deals */}
             </Button>
             )}
 
             {isAdmin && (<Button
               size="small"
-              variant="outlined"
+              // variant="outlined"
               startIcon={<HandshakeOutlined />}
               onClick={() => openDealHistory(property)}
               sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
             >
-              View Deals
+              {/* View Deals */}
             </Button>
             )}
 
@@ -822,6 +822,8 @@ export function PropertyListPage() {
             autoHeight
             disableRowSelectionOnClick
             rowHeight={72}
+            disableColumnMenu
+            disableColumnSorting
           />
         </Box>
       </Container>
@@ -869,7 +871,7 @@ export function PropertyListPage() {
             noValidate
             className="flex flex-col gap-4 pt-2"
           >
-            {selectedProperty && (
+            {/* {selectedProperty && (
               <TextField
                 label="Property ID"
                 disabled
@@ -877,7 +879,7 @@ export function PropertyListPage() {
                 value={selectedProperty.id}
                 size="small"
               />
-            )}
+            )} */}
 
             <TextField
               label="Title"

@@ -1,13 +1,12 @@
 import { useState, useEffect, type FormEvent } from 'react'
 import { Alert, Avatar, Box, Button, Chip, CircularProgress, Container, Dialog, DialogContent, DialogTitle, FormControl, IconButton, InputAdornment, MenuItem, Select, Snackbar, TextField, Tooltip, Typography, } from '@mui/material'
-import { Add, ArrowBack, BadgeOutlined, Close, DeleteOutlined, EditOutlined, EmailOutlined, FilterList, KeyOutlined, Person, PersonOutlined, RestartAlt, Search, Visibility, VisibilityOff, VisibilityOutlined, } from '@mui/icons-material'
+import { Add, BadgeOutlined, Close, EditOutlined, EmailOutlined, FilterList, KeyOutlined, Person, PersonOutlined, RestartAlt, Search, Visibility, VisibilityOff, VisibilityOutlined, } from '@mui/icons-material'
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid'
-import { Link as RouterLink } from 'react-router-dom'
 
 import { useAuth, type User } from '../context'
 import { ROLES, type UserRole } from '../constants/roles'
 
-import { createUserApi, deleteUserApi, getAllUserApi, updateUserApi } from '../api/usersApi'
+import { createUserApi, getAllUserApi, updateUserApi } from '../api/usersApi'
 
 const ROLE_COLORS: Record<UserRole, 'primary' | 'success' | 'secondary' | 'warning'> = {
   [ROLES.ADMIN]: 'primary',
@@ -47,35 +46,33 @@ export function UserListPage() {
 
 
   useEffect(() => {
-    let isMounted = true 
+    let isMounted = true
 
-      const fetchUsers= async()=>{
-       setIsLoadingUsers(true);
+    const fetchUsers = async () => {
+      setIsLoadingUsers(true);
 
-      try{
-         const fechedUsers = await getAllUserApi();
-         if(isMounted){
-            setUsers(fechedUsers)
-          }
-        }catch (error: unknown) {
-         if (isMounted) {
-          setErrorMessage( error instanceof Error ? error.message : 'Failed to load users.', );
-         }
-        } finally {
-          if (isMounted) {
-            setIsLoadingUsers(false);
-          }
+      try {
+        const fechedUsers = await getAllUserApi();
+        if (isMounted) {
+          setUsers(fechedUsers)
+        }
+      } catch (error: unknown) {
+        if (isMounted) {
+          setErrorMessage(error instanceof Error ? error.message : 'Failed to load users.',);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingUsers(false);
         }
       }
+    }
     void fetchUsers();
-    return()=>{ isMounted = false; }
+    return () => { isMounted = false; }
   }, [])
 
 
   const [modalMode, setModalMode] = useState<ModalMode>(null)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-  const [userToDelete, setUserToDelete] = useState<User | null>(null)
 
   // search and filter
   const [searchQuery, setSearchQuery] = useState('')
@@ -85,7 +82,7 @@ export function UserListPage() {
   const [sortField, setSortField] = useState<SortField>('name')
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
 
-  
+
   // validation errors for each field
   const [nameError, setNameError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
@@ -175,34 +172,12 @@ export function UserListPage() {
     setModalMode('view')
   }
 
-  const openDeleteConfirm = (user: User) => {
-    setUserToDelete(user)
-    setDeleteConfirmOpen(true)
-  }
-
   const closeModal = () => {
     setModalMode(null)
     setSelectedUser(null)
     resetForm()
   }
 
-  const handleDelete = async () => {
-    if (!userToDelete) return
-    try {
-      await deleteUserApi(userToDelete.id, userToDelete.role)
-      setUsers((prev) => prev.filter((u) => u.id !== userToDelete.id))
-      setToastSeverity('success')
-      setToastMessage(`${userToDelete.name} has been deleted.`)
-    } catch (error: unknown) {
-      setToastSeverity('error')
-      setToastMessage(
-        error instanceof Error ? error.message : 'Failed to delete user.',
-      )
-    } finally {
-      setDeleteConfirmOpen(false)
-      setUserToDelete(null)
-    }
-  }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -292,21 +267,21 @@ export function UserListPage() {
           password: role !== ROLES.BUYER ? password : '',
           role,
         })
-  
+
         setUsers((currentUsers) => [...currentUsers, createdUser]);
 
-      try {
-        const refreshedUsers = await getAllUserApi();
-        setUsers(refreshedUsers);
-      } catch (refreshError) {
-        console.error('User created, but refreshing the table failed:', refreshError);
-      }
+        try {
+          const refreshedUsers = await getAllUserApi();
+          setUsers(refreshedUsers);
+        } catch (refreshError) {
+          console.error('User created, but refreshing the table failed:', refreshError);
+        }
 
-      setToastSeverity('success');
-      setToastMessage( `${createdUser.name} (${createdUser.role}) has been created successfully.`, );
+        setToastSeverity('success');
+        setToastMessage(`${createdUser.name} (${createdUser.role}) has been created successfully.`,);
 
-      closeModal();
-      return;
+        closeModal();
+        return;
       }
 
       if (modalMode === 'edit' && selectedUser) {
@@ -342,7 +317,9 @@ export function UserListPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 150,
+      // width: 150,
+      flex: 1,
+      minWidth: 150,
       sortable: false,
       align: 'center',
       headerAlign: 'center',
@@ -375,19 +352,6 @@ export function UserListPage() {
                     }}
                   >
                     <EditOutlined fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-
-                <Tooltip title="Delete User" arrow>
-                  <IconButton
-                    size="small"
-                    onClick={() => openDeleteConfirm(params.row as User)}
-                    sx={{
-                      transition: 'all 0.2s',
-                      '&:hover': { backgroundColor: '#fee2e2', color: '#dc2626', transform: 'scale(1.15)' },
-                    }}
-                  >
-                    <DeleteOutlined fontSize="small" />
                   </IconButton>
                 </Tooltip>
               </>
@@ -437,7 +401,9 @@ export function UserListPage() {
     {
       field: 'role',
       headerName: 'Role',
-      width: 190,
+      // width: 190,
+      flex: 1,
+      minWidth: 190,
       sortable: false,
       renderCell: (params: GridRenderCellParams) => (
         <Chip
@@ -498,7 +464,7 @@ export function UserListPage() {
 
           <Box className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center" sx={{ position: 'relative', zIndex: 1 }}>
             <Box>
-              <Button
+              {/* <Button
                 component={RouterLink}
                 to="/dashboard"
                 startIcon={<ArrowBack />}
@@ -512,7 +478,7 @@ export function UserListPage() {
                 size="small"
               >
                 Back to Dashboard
-              </Button>
+              </Button> */}
               <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#fff', letterSpacing: '-0.5px' }}>
                 User Management
               </Typography>
@@ -745,8 +711,8 @@ export function UserListPage() {
                 pagination: { paginationModel: { pageSize: 5 } },
               }}
               autoHeight
-              //disableColumnSorting
-              //disableColumnMenu
+              disableColumnSorting
+              disableColumnMenu
               disableRowSelectionOnClick
               rowHeight={72}
             />
@@ -1063,43 +1029,6 @@ export function UserListPage() {
           )}
         </DialogContent>
       </Dialog>
-
-      <Dialog
-        open={deleteConfirmOpen}
-        onClose={() => setDeleteConfirmOpen(false)}
-        maxWidth="xs"
-        fullWidth
-        slotProps={{ paper: { className: 'rounded-2xl' } }}
-      >
-        <DialogTitle className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <Typography variant="h6" className="!font-bold !text-slate-900">
-            Delete User
-          </Typography>
-          <IconButton onClick={() => setDeleteConfirmOpen(false)} size="small" className="text-slate-400">
-            <Close fontSize="small" />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent className="px-6 py-5">
-          <Typography className="!mb-5 !text-slate-600">
-            Are you sure you want to delete{' '}
-            <span className="font-semibold text-slate-900">{userToDelete?.name}</span>?
-            This action cannot be undone.
-          </Typography>
-          <Box className="flex justify-end gap-3">
-            <Button onClick={() => setDeleteConfirmOpen(false)} className="!normal-case !text-slate-600">
-              Cancel
-            </Button>
-            <Button
-              onClick={handleDelete}
-              variant="contained"
-              className="!rounded-xl !bg-red-600 !normal-case hover:!bg-red-700"
-            >
-              Yes, Delete
-            </Button>
-          </Box>
-        </DialogContent>
-      </Dialog>
-
       <Snackbar
         open={Boolean(toastMessage)}
         autoHideDuration={3000}

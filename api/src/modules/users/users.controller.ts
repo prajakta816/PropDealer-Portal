@@ -1,9 +1,8 @@
 
-import { type Request, type Response, type NextFunction} from 'express';
+import { type Request, type Response, type NextFunction } from 'express';
 import { Prisma } from '../../../generated/prisma/client.js';
 import {
   createUserService,
-  deleteUserService,
   getAllUsersService,
   updateUserService,
 } from './users.service.js';
@@ -95,36 +94,6 @@ export const updateUser = async (
       return res.status(StatusCodes.CONFLICT).json({
         success: false,
         message: MESSAGES.ERROR.EMAIL_ALREADY_EXISTS,
-      });
-    }
-
-    next(error);
-  }
-};
-
-export const deleteUser = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const id = req.params.id as string;
-    const role = typeof req.query.role === 'string' ? req.query.role : undefined;
-
-    await deleteUserService(id, role, req.user!.id);
-
-    return res.status(StatusCodes.OK).json({
-      success: true,
-      message: MESSAGES.SUCCESS.USER_DELETED,
-    });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2003'
-    ) {
-      return res.status(StatusCodes.CONFLICT).json({
-        success: false,
-        message: MESSAGES.ERROR.USER_HAS_DEPENDENCIES,
       });
     }
 
