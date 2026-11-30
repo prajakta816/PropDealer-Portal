@@ -588,8 +588,8 @@ export function PropertyListPage() {
                   isCommissionActive
                     ? COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_ACTIVE
                     : isCommissionApproved
-                    ? COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_APPROVED
-                    : ''
+                      ? COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_APPROVED
+                      : ''
                 }
                 arrow
               >
@@ -621,8 +621,8 @@ export function PropertyListPage() {
                   isCommissionActive
                     ? COMMISSION_MESSAGES.BADGE_COMMISSION_ACTIVE
                     : isCommissionApproved
-                    ? COMMISSION_MESSAGES.BADGE_COMMISSION_APPROVED
-                    : COMMISSION_MESSAGES.BADGE_COMMISSION_REJECTED
+                      ? COMMISSION_MESSAGES.BADGE_COMMISSION_APPROVED
+                      : COMMISSION_MESSAGES.BADGE_COMMISSION_REJECTED
                 }
                 color={
                   isCommissionActive ? 'warning' : isCommissionApproved ? 'success' : 'error'
@@ -1312,14 +1312,14 @@ export function PropertyListPage() {
                             </Typography>
 
                             <Box className="flex items-center gap-2 mt-2">
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                sx={{ textTransform: 'none' }}
-                                onClick={() => openViewDeal(deal)}
-                              >
-                                View Deal
-                              </Button>
+                              <Tooltip title="View Deal" arrow>
+                                <IconButton
+                                  size="small"
+                                  onClick={() => openViewDeal(deal)}
+                                >
+                                  <VisibilityOutlined fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
 
                               {isAgent && (
                                 <Button

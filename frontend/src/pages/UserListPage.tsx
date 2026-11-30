@@ -1007,14 +1007,6 @@ export function UserListPage() {
                     {selectedUser.role}
                   </Typography>
                 </Box>
-                <Box className="flex justify-between">
-                  <Typography variant="caption" className="!font-semibold !text-slate-500 uppercase tracking-wide">
-                    User ID
-                  </Typography>
-                  <Typography variant="body2" className="!font-mono !text-xs !text-slate-500">
-                    {selectedUser.id}
-                  </Typography>
-                </Box>
               </Box>
 
               <Button
