@@ -252,16 +252,17 @@ export function AgentCommissionListPage() {
   ];
 
   return (
-    <Container maxWidth="xl" className="py-8">
-      {/* Page Header */}
-      <Box className="mb-6">
-        <Typography variant="h4" className="font-bold tracking-tight text-slate-900">
-          {COMMISSION_MESSAGES.AGENT_PAGE_TITLE}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" className="mt-1">
-          {COMMISSION_MESSAGES.AGENT_PAGE_SUBTITLE}
-        </Typography>
-      </Box>
+    <Box className="flex-1 p-6 md:p-8" sx={{ background: 'linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #f0fdf4 100%)', minHeight: '100%' }}>
+      <Container maxWidth="xl" disableGutters>
+        {/* Page Header */}
+        <Box sx={{ background: 'linear-gradient(135deg, #5f1e42 0%, #1d4ed8 50%, #2563eb 100%)', borderRadius: '20px', p: { xs: 3, md: 4 }, mb: 4, boxShadow: '0 20px 60px rgba(216, 29, 35, 0.2)' }}>
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#fff' }}>
+            {COMMISSION_MESSAGES.AGENT_PAGE_TITLE}
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mt: 0.5 }}>
+            {COMMISSION_MESSAGES.AGENT_PAGE_SUBTITLE}
+          </Typography>
+        </Box>
       {/* Search & Filter Bar */}
       <Box className="bg-white p-4 rounded-xl border border-slate-200 mb-6 flex flex-wrap items-center gap-4 shadow-sm">
         <TextField
@@ -305,75 +306,29 @@ export function AgentCommissionListPage() {
         </Button>
       </Box>
 
-      <Box
-        sx={{
-          background: '#fff',
-          borderRadius: '20px',
-          border: '1px solid #e2e8f0',
-          overflow: 'hidden',
-          boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
-          mb: 2,
-        }}
-      >
-        <Box
+      <Box className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" sx={{ minHeight: 450 }}>
+        <DataGrid
+          rows={requests}
+          columns={columns}
+          rowCount={totalCount}
+          loading={isLoading}
+          pageSizeOptions={COMMISSION_TABLE_PAGE_SIZE_OPTIONS}
+          paginationModel={paginationModel}
+          onPaginationModelChange={setPaginationModel}
+          paginationMode="server"
+          sortModel={sortModel}
+          onSortModelChange={setSortModel}
+          sortingMode="server"
+          disableRowSelectionOnClick
+          autoHeight
           sx={{
-            '& .MuiDataGrid-root': { border: 'none', fontFamily: 'inherit' },
+            border: 0,
             '& .MuiDataGrid-columnHeaders': {
-              background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
-              borderBottom: '2px solid #e2e8f0',
-            },
-            '& .MuiDataGrid-columnHeaderTitle': {
+              backgroundColor: '#f8fafc',
               fontWeight: 700,
-              color: '#374151',
-              fontSize: '0.78rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
             },
-            '& .MuiDataGrid-row': {
-              transition: 'all 0.18s ease',
-              cursor: 'default',
-            },
-            '& .MuiDataGrid-row:hover': {
-              background: 'linear-gradient(90deg, #eff6ff, #f8fafc)',
-              transform: 'scale(1.001)',
-              boxShadow: '0 2px 12px rgba(37, 99, 235, 0.08)',
-            },
-            '& .MuiDataGrid-cell': {
-              borderBottom: '1px solid #f1f5f9',
-              display: 'flex',
-              alignItems: 'center',
-            },
-            '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
-              outline: 'none',
-            },
-            '& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within': {
-              outline: 'none',
-            },
-            '& .MuiDataGrid-footerContainer': {
-              borderTop: '1px solid #e2e8f0',
-              background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
-            },
-            '& .MuiTablePagination-root': { color: '#64748b' },
-            '& .MuiDataGrid-virtualScroller': { minHeight: '200px' },
           }}
-        >
-          <DataGrid
-            rows={requests}
-            columns={columns}
-            rowCount={totalCount}
-            loading={isLoading}
-            pageSizeOptions={COMMISSION_TABLE_PAGE_SIZE_OPTIONS}
-            paginationModel={paginationModel}
-            onPaginationModelChange={setPaginationModel}
-            paginationMode="server"
-            sortModel={sortModel}
-            onSortModelChange={setSortModel}
-            sortingMode="server"
-            disableRowSelectionOnClick
-            autoHeight
-            rowHeight={72}
-          />
-        </Box>
+        />
       </Box>
 
       <CommissionDetailsDialog
@@ -395,6 +350,7 @@ export function AgentCommissionListPage() {
           {toastMessage}
         </Alert>
       </Snackbar>
-    </Container>
+      </Container>
+    </Box>
   );
 }
