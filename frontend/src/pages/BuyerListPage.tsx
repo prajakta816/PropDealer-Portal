@@ -306,26 +306,77 @@ export function BuyerListPage() {
 
 
         <Box
-          className="rounded-xl border border-slate-200 bg-white p-2"
-          sx={{ boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}
+          sx={{
+            background: '#fff',
+            borderRadius: '20px',
+            border: '1px solid #e2e8f0',
+            overflow: 'hidden',
+            boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
+            mb: 2,
+          }}
         >
-          <DataGrid
-            rows={filteredBuyers}
-            columns={columns}
-            loading={isLoading}
-            getRowId={(row) => row.id}
-            pageSizeOptions={[...BUYER_TABLE_PAGE_SIZE_OPTIONS]}
-            initialState={{
-              pagination: {
-                paginationModel: {
-                  pageSize: BUYER_DEFAULT_PAGE_SIZE,
-                },
+          <Box
+            sx={{
+              '& .MuiDataGrid-root': { border: 'none', fontFamily: 'inherit' },
+              '& .MuiDataGrid-columnHeaders': {
+                background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
+                borderBottom: '2px solid #e2e8f0',
               },
+              '& .MuiDataGrid-columnHeaderTitle': {
+                fontWeight: 700,
+                color: '#374151',
+                fontSize: '0.78rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+              },
+              '& .MuiDataGrid-row': {
+                transition: 'all 0.18s ease',
+                cursor: 'default',
+              },
+              '& .MuiDataGrid-row:hover': {
+                background: 'linear-gradient(90deg, #eff6ff, #f8fafc)',
+                transform: 'scale(1.001)',
+                boxShadow: '0 2px 12px rgba(37, 99, 235, 0.08)',
+              },
+              '& .MuiDataGrid-cell': {
+                borderBottom: '1px solid #f1f5f9',
+                display: 'flex',
+                alignItems: 'center',
+              },
+              '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
+                outline: 'none',
+              },
+              '& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within': {
+                outline: 'none',
+              },
+              '& .MuiDataGrid-footerContainer': {
+                borderTop: '1px solid #e2e8f0',
+                background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
+              },
+              '& .MuiTablePagination-root': { color: '#64748b' },
+              '& .MuiDataGrid-virtualScroller': { minHeight: '200px' },
             }}
-            autoHeight
-            disableRowSelectionOnClick
-            rowHeight={64}
-          />
+          >
+            <DataGrid
+              rows={filteredBuyers}
+              columns={columns}
+              loading={isLoading}
+              getRowId={(row) => row.id}
+              pageSizeOptions={[...BUYER_TABLE_PAGE_SIZE_OPTIONS]}
+              initialState={{
+                pagination: {
+                  paginationModel: {
+                    pageSize: BUYER_DEFAULT_PAGE_SIZE,
+                  },
+                },
+              }}
+              autoHeight
+              disableRowSelectionOnClick
+              disableColumnMenu
+              disableColumnSorting
+              rowHeight={72}
+            />
+          </Box>
         </Box>
       </Container>
 
