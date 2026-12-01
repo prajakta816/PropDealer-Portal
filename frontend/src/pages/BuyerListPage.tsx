@@ -232,39 +232,31 @@ export function BuyerListPage() {
   ];
 
   return (
-    <Box className="flex-1 bg-slate-50 p-6 md:p-8">
+    <Box className="flex-1 p-6 md:p-8" sx={{ background: 'linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #f0fdf4 100%)', minHeight: '100%' }}>
       <Container maxWidth="xl" disableGutters>
 
-        <Box className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <Box>
-            <Typography
-              variant="h4"
-              component="h1"
-              className="!font-bold !text-slate-900"
-            >
-              {BUYER_MESSAGES.TITLE}
-            </Typography>
-            <Typography variant="body1" className="!mt-1 !text-slate-500">
-              {BUYER_MESSAGES.SUBTITLE}
-            </Typography>
-          </Box>
+        <Box sx={{ background: 'linear-gradient(135deg, #5f1e42 0%, #1d4ed8 50%, #2563eb 100%)', borderRadius: '20px', p: { xs: 3, md: 4 }, mb: 4, boxShadow: '0 20px 60px rgba(216, 29, 35, 0.2)' }}>
+          <Box className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <Box>
+              <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#fff' }}>
+                {BUYER_MESSAGES.TITLE}
+              </Typography>
+              <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mt: 0.5 }}>
+                {BUYER_MESSAGES.SUBTITLE}
+              </Typography>
+            </Box>
 
-          {isAgent && (
-            <Button
-              variant="contained"
-              startIcon={<Add />}
-              onClick={openCreate}
-              sx={{
-                borderRadius: '10px',
-                textTransform: 'none',
-                fontWeight: 700,
-                px: 3,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {BUYER_MESSAGES.ADD_BUTTON}
-            </Button>
-          )}
+            {isAgent && (
+              <Button
+                variant="contained"
+                startIcon={<Add />}
+                onClick={openCreate}
+                sx={{ background: '#fff', color: '#1d4ed8', fontWeight: 700, borderRadius: '12px', px: 3, py: 1.5, textTransform: 'none', whiteSpace: 'nowrap', '&:hover': { background: '#eff6ff' } }}
+              >
+                {BUYER_MESSAGES.ADD_BUTTON}
+              </Button>
+            )}
+          </Box>
         </Box>
 
         <Box
@@ -306,77 +298,26 @@ export function BuyerListPage() {
 
 
         <Box
-          sx={{
-            background: '#fff',
-            borderRadius: '20px',
-            border: '1px solid #e2e8f0',
-            overflow: 'hidden',
-            boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
-            mb: 2,
-          }}
+          className="rounded-xl border border-slate-200 bg-white p-2"
+          sx={{ boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}
         >
-          <Box
-            sx={{
-              '& .MuiDataGrid-root': { border: 'none', fontFamily: 'inherit' },
-              '& .MuiDataGrid-columnHeaders': {
-                background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
-                borderBottom: '2px solid #e2e8f0',
-              },
-              '& .MuiDataGrid-columnHeaderTitle': {
-                fontWeight: 700,
-                color: '#374151',
-                fontSize: '0.78rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-              },
-              '& .MuiDataGrid-row': {
-                transition: 'all 0.18s ease',
-                cursor: 'default',
-              },
-              '& .MuiDataGrid-row:hover': {
-                background: 'linear-gradient(90deg, #eff6ff, #f8fafc)',
-                transform: 'scale(1.001)',
-                boxShadow: '0 2px 12px rgba(37, 99, 235, 0.08)',
-              },
-              '& .MuiDataGrid-cell': {
-                borderBottom: '1px solid #f1f5f9',
-                display: 'flex',
-                alignItems: 'center',
-              },
-              '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
-                outline: 'none',
-              },
-              '& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within': {
-                outline: 'none',
-              },
-              '& .MuiDataGrid-footerContainer': {
-                borderTop: '1px solid #e2e8f0',
-                background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
-              },
-              '& .MuiTablePagination-root': { color: '#64748b' },
-              '& .MuiDataGrid-virtualScroller': { minHeight: '200px' },
-            }}
-          >
-            <DataGrid
-              rows={filteredBuyers}
-              columns={columns}
-              loading={isLoading}
-              getRowId={(row) => row.id}
-              pageSizeOptions={[...BUYER_TABLE_PAGE_SIZE_OPTIONS]}
-              initialState={{
-                pagination: {
-                  paginationModel: {
-                    pageSize: BUYER_DEFAULT_PAGE_SIZE,
-                  },
+          <DataGrid
+            rows={filteredBuyers}
+            columns={columns}
+            loading={isLoading}
+            getRowId={(row) => row.id}
+            pageSizeOptions={[...BUYER_TABLE_PAGE_SIZE_OPTIONS]}
+            initialState={{
+              pagination: {
+                paginationModel: {
+                  pageSize: BUYER_DEFAULT_PAGE_SIZE,
                 },
-              }}
-              autoHeight
-              disableRowSelectionOnClick
-              disableColumnMenu
-              disableColumnSorting
-              rowHeight={72}
-            />
-          </Box>
+              },
+            }}
+            autoHeight
+            disableRowSelectionOnClick
+            rowHeight={64}
+          />
         </Box>
       </Container>
 
