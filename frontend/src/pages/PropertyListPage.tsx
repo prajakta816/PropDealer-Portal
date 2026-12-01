@@ -1,6 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react'
 import { Alert, Box, Button, Chip, Container, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, Select, Snackbar, TextField, Tooltip, Typography, CircularProgress, } from '@mui/material'
-import { Add, ArrowBack, Close, CurrencyRupee, EditOutlined, FilterList, HandshakeOutlined, HomeWorkOutlined, LocationOnOutlined, RestartAlt, Search, VisibilityOutlined, } from '@mui/icons-material'
+import { Add,Close, CurrencyRupee, EditOutlined, FilterList, HandshakeOutlined, HomeWorkOutlined, LocationOnOutlined, RequestQuoteOutlined, RestartAlt, Search, VisibilityOutlined, } from '@mui/icons-material'
 import { DataGrid, type GridColDef, type GridRenderCellParams, } from '@mui/x-data-grid'
 import { Link as RouterLink } from 'react-router-dom'
 
@@ -539,7 +539,8 @@ export function PropertyListPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 150,
+      flex: 1.5,
+      minWidth: 260,
       sortable: false,
       align: 'center',
       headerAlign: 'center',
@@ -555,7 +556,7 @@ export function PropertyListPage() {
         const raiseButtonDisabled = isCommissionActive || isCommissionApproved;
 
         return (
-          <Box className="flex items-center gap-1.5">
+          <Box className="flex items-center gap-0.5">
             <Tooltip title="View Property" arrow>
               <IconButton
                 size="small"
@@ -566,36 +567,36 @@ export function PropertyListPage() {
             </Tooltip>
 
             {isAdmin && (
-              <Tooltip title="Edit Property" arrow>
-                <IconButton
-                  size="small"
-                  onClick={() => openEdit(property)}
-                >
-                  <EditOutlined fontSize="small" />
-                </IconButton>
+              <Tooltip
+                title={
+                  property.status !== 'available'
+                    ? 'Properties under negotiation or sold cannot be edited'
+                    : 'Edit Property'
+                }
+                arrow
+              >
+                <span className="inline-flex">
+                  <IconButton
+                    size="small"
+                    disabled={property.status !== 'available'}
+                    onClick={() => openEdit(property)}
+                  >
+                    <EditOutlined fontSize="small" />
+                  </IconButton>
+                </span>
               </Tooltip>
             )}
 
-            {isAgent && (<Button
-              size="small"
-              variant="outlined"
-              startIcon={<HandshakeOutlined />}
-              onClick={() => openDealHistory(property)}
-              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
-            >
-              {/* Create/View Deals */}
-            </Button>
-            )}
-
-            {isAdmin && (<Button
-              size="small"
-              // variant="outlined"
-              startIcon={<HandshakeOutlined />}
-              onClick={() => openDealHistory(property)}
-              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
-            >
-              {/* View Deals */}
-            </Button>
+            {(isAgent || isAdmin) && (
+              <Tooltip title={isAgent ? 'Create/View Deals' : 'View Deals'} arrow>
+                <IconButton
+                  size="small"
+                  color="primary"
+                  onClick={() => openDealHistory(property)}
+                >
+                  <HandshakeOutlined fontSize="small" />
+                </IconButton>
+              </Tooltip>
             )}
 
             {isAgent && hasCloseDeal && closedDeal && (
@@ -605,26 +606,19 @@ export function PropertyListPage() {
                     ? COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_ACTIVE
                     : isCommissionApproved
                       ? COMMISSION_MESSAGES.TOOLTIP_CANNOT_RAISE_APPROVED
-                      : ''
+                      : COMMISSION_MESSAGES.ACTION_RAISE_COMMISSION
                 }
                 arrow
               >
-                <span>
-                  <Button
+                <span className="inline-flex">
+                  <IconButton
                     size="small"
-                    variant="contained"
                     color="secondary"
                     disabled={raiseButtonDisabled}
                     onClick={() => openRaiseCommission(property, closedDeal)}
-                    sx={{
-                      textTransform: 'none',
-                      fontWeight: 600,
-                      borderRadius: 2,
-                      whiteSpace: 'nowrap',
-                    }}
                   >
-                    {COMMISSION_MESSAGES.ACTION_RAISE_COMMISSION}
-                  </Button>
+                    <RequestQuoteOutlined fontSize="small" />
+                  </IconButton>
                 </span>
               </Tooltip>
             )}
@@ -712,16 +706,6 @@ export function PropertyListPage() {
         <Box sx={{ background: 'linear-gradient(135deg, #5f1e42 0%, #1d4ed8 50%, #2563eb 100%)', borderRadius: '20px', p: { xs: 3, md: 4 }, mb: 4, boxShadow: '0 20px 60px rgba(216, 29, 35, 0.2)', }} >
           <Box className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <Box>
-              <Button
-                component={RouterLink}
-                to="/dashboard"
-                startIcon={<ArrowBack />}
-                sx={{ mb: 1, color: '#fff', textTransform: 'none' }}
-                size="small"
-              >
-                Back to Dashboard
-              </Button>
-
               <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#fff' }} >
                 Property Management
               </Typography>
@@ -887,20 +871,11 @@ export function PropertyListPage() {
             noValidate
             className="flex flex-col gap-4 pt-2"
           >
-            {/* {selectedProperty && (
-              <TextField
-                label="Property ID"
-                disabled
-                fullWidth
-                value={selectedProperty.id}
-                size="small"
-              />
-            )} */}
-
             <TextField
               label="Title"
               required
               fullWidth
+              placeholder="Enter property title"
               disabled={modalMode === 'view'}
               value={title}
               onChange={(event) => {
@@ -926,6 +901,7 @@ export function PropertyListPage() {
               label="Address"
               required
               fullWidth
+              placeholder="Enter property address"
               disabled={modalMode === 'view'}
               value={address}
               onChange={(event) => {
@@ -951,6 +927,7 @@ export function PropertyListPage() {
               label="Base Price"
               type="number"
               required
+              placeholder="Enter base price"
               fullWidth
               disabled={modalMode === 'view'}
               value={basePrice}
@@ -1225,31 +1202,16 @@ export function PropertyListPage() {
 
                   {editingDealId && (
                     <TextField
-                      select
                       label="Deal Status"
                       value={dealStatus}
                       fullWidth
-                      disabled={isSavingDeal || isDealReadOnly}
-                      onChange={(event) => {
-                        const nextStatus = event.target.value as DealStatus
-                        setDealStatus(nextStatus)
-                        setDealPriceError(null)
-                        if (nextStatus === 'Lost') {
-                          setDealPrice('')
-                        }
-                      }}
+                      disabled
                       helperText={
                         isDealReadOnly
-                          ? 'This deal is lost and permanently locked.'
-                          : dealStatus === 'Lost'
-                            ? 'Marking as Lost will lock this deal and clear the selling price.'
-                            : 'Buyer changes are restricted for Closed or Lost deals.'
+                          ? 'This deal is closed or lost and permanently locked.'
+                          : 'Use Deal Closed or Deal Lost below to change the status.'
                       }
-                    >
-                      <MenuItem value="Negotiation">Negotiation</MenuItem>
-                      <MenuItem value="Closed">Closed</MenuItem>
-                      <MenuItem value="Lost">Lost</MenuItem>
-                    </TextField>
+                    />
                   )}
                 </Box>
               </Box>

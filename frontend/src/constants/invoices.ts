@@ -115,11 +115,24 @@ export const INVOICE_MESSAGES = {
     PAGE_SUBTITLE_MANAGER: 'Generate commission payout invoices and record agent payments.',
     PAGE_SUBTITLE_AGENT: 'View your commission payout invoices and payment status.',
 
+    SEARCH_HEADING: 'Search Invoices',
     SEARCH_PLACEHOLDER: 'Search by invoice number, property, agent, or buyer...',
+    FILTER_SORT_HEADING: 'Filter & Sort',
     FILTER_ALL_STATUS: 'All Statuses',
-    LABEL_STATUS: 'Status',
+    LABEL_STATUS: 'Filter by Status',
+    LABEL_SORT_BY: 'Sort by',
+    LABEL_ORDER: 'Order',
+    BUTTON_CLEAR_FILTERS: 'Clear Filters',
+    TOTAL_SUBTITLE_SUFFIX: 'invoices in the system',
 
-    BUTTON_GENERATE_INVOICE: 'Generate Invoice',
+    SORT_CREATED_AT: 'Created Date',
+    SORT_INVOICE_NUMBER: 'Invoice Number',
+    SORT_AMOUNT: 'Commission Amount',
+    SORT_STATUS: 'Status',
+    ORDER_ASC: 'Ascending',
+    ORDER_DESC: 'Descending',
+
+    BUTTON_ADD_NEW_INVOICE: 'Add New Invoice',
     BUTTON_GENERATE: 'Generate',
     BUTTON_MARK_AS_PAID: 'Mark as Paid',
     BUTTON_CONFIRM_PAYMENT: 'Confirm Payment',
@@ -185,4 +198,16 @@ export const INVOICE_STATUS_FILTER_OPTIONS = [
         value: INVOICE_STATUS.PAID,
         label: INVOICE_STATUS_CONFIG[INVOICE_STATUS.PAID].label,
     },
+];
+
+export const INVOICE_SORT_FIELD_OPTIONS = [
+    { value: INVOICE_SORT_FIELDS.CREATED_AT, label: INVOICE_MESSAGES.SORT_CREATED_AT },
+    { value: INVOICE_SORT_FIELDS.INVOICE_NUMBER, label: INVOICE_MESSAGES.SORT_INVOICE_NUMBER },
+    { value: INVOICE_SORT_FIELDS.AMOUNT, label: INVOICE_MESSAGES.SORT_AMOUNT },
+    { value: INVOICE_SORT_FIELDS.STATUS, label: INVOICE_MESSAGES.SORT_STATUS },
+];
+
+export const INVOICE_ORDER_OPTIONS = [
+    { value: 'asc' as const, label: INVOICE_MESSAGES.ORDER_ASC },
+    { value: 'desc' as const, label: INVOICE_MESSAGES.ORDER_DESC },
 ];
