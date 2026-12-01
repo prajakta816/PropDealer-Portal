@@ -1,12 +1,13 @@
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, useCallback, useEffect, type FormEvent } from 'react'
 import { Alert, Avatar, Box, Button, Chip, CircularProgress, Container, Dialog, DialogContent, DialogTitle, FormControl, IconButton, InputAdornment, MenuItem, Select, Snackbar, TextField, Tooltip, Typography, } from '@mui/material'
 import { Add, BadgeOutlined, Close, EditOutlined, EmailOutlined, FilterList, KeyOutlined, Person, PersonOutlined, RestartAlt, Search, Visibility, VisibilityOff, VisibilityOutlined, } from '@mui/icons-material'
-import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid'
+import { DataGrid, type GridColDef, type GridPaginationModel, type GridRenderCellParams } from '@mui/x-data-grid'
 
 import { useAuth, type User } from '../context'
 import { ROLES, type UserRole } from '../constants/roles'
 
 import { createUserApi, getAllUserApi, updateUserApi } from '../api/usersApi'
+import { useDebounce } from '../hooks/useDebounce'
 
 const ROLE_COLORS: Record<UserRole, 'primary' | 'success' | 'secondary' | 'warning'> = {
   [ROLES.ADMIN]: 'primary',
@@ -45,83 +46,68 @@ export function UserListPage() {
   const [toastSeverity, setToastSeverity] = useState<'success' | 'error'>('success')
 
 
-  useEffect(() => {
-    let isMounted = true
-
-    const fetchUsers = async () => {
-      setIsLoadingUsers(true);
-
-      try {
-        const fechedUsers = await getAllUserApi();
-        if (isMounted) {
-          setUsers(fechedUsers)
-        }
-      } catch (error: unknown) {
-        if (isMounted) {
-          setErrorMessage(error instanceof Error ? error.message : 'Failed to load users.',);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingUsers(false);
-        }
-      }
-    }
-    void fetchUsers();
-    return () => { isMounted = false; }
-  }, [])
-
-
   const [modalMode, setModalMode] = useState<ModalMode>(null)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
 
-  // search and filter
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearch = useDebounce(searchQuery, 350)
   const [roleFilter, setRoleFilter] = useState<string>('all')
-
-  // sorting
   const [sortField, setSortField] = useState<SortField>('name')
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
+  const [totalCount, setTotalCount] = useState(0)
+  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
+    page: 0,
+    pageSize: 5,
+  })
 
-
-  // validation errors for each field
   const [nameError, setNameError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null)
 
-  // filter users by what they searched
-  const query = searchQuery.trim().toLowerCase()
+  const fetchUsers = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      setIsLoadingUsers(true)
+      try {
+        const result = await getAllUserApi({
+          search: debouncedSearch.trim() || undefined,
+          role: roleFilter !== 'all' ? (roleFilter as UserRole) : undefined,
+          sortField,
+          sortDirection,
+          page: paginationModel.page + 1,
+          limit: paginationModel.pageSize,
+        })
+        if (isActive()) {
+          setUsers(result.items || [])
+          setTotalCount(result.total || 0)
+        }
+      } catch (error: unknown) {
+        if (isActive()) {
+          setErrorMessage(
+            error instanceof Error ? error.message : 'Failed to load users.',
+          )
+        }
+      } finally {
+        if (isActive()) {
+          setIsLoadingUsers(false)
+        }
+      }
+    },
+    [debouncedSearch, roleFilter, sortField, sortDirection, paginationModel],
+  )
 
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch =
-      !query ||
-      user.name.toLowerCase().includes(query) ||
-      user.email.toLowerCase().includes(query)
+  // reset to page 0 after debounced search updates
+  useEffect(() => {
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+  }, [debouncedSearch])
 
-    const matchesRole =
-      roleFilter === 'all' || user.role === roleFilter
-
-    return matchesSearch && matchesRole
-  })
-
-  // sort the filtered list
-  const sortedUsers = [...filteredUsers].sort((a, b) => {
-    let result = 0
-
-    switch (sortField) {
-      case 'name':
-        result = a.name.localeCompare(b.name)
-        break
-      case 'email':
-        result = a.email.localeCompare(b.email)
-        break
-      case 'role':
-        result = a.role.localeCompare(b.role)
-        break
+  useEffect(() => {
+    let isMounted = true
+    void fetchUsers(() => isMounted)
+    return () => {
+      isMounted = false
     }
-
-    return sortDirection === 'asc' ? result : -result
-  })
+  }, [fetchUsers])
 
   // reset everything back to default
   const handleClearFilters = () => {
@@ -129,6 +115,7 @@ export function UserListPage() {
     setRoleFilter('all')
     setSortField('name')
     setSortDirection('asc')
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
   }
 
   const clearErrors = () => {
@@ -268,14 +255,7 @@ export function UserListPage() {
           role,
         })
 
-        setUsers((currentUsers) => [...currentUsers, createdUser]);
-
-        try {
-          const refreshedUsers = await getAllUserApi();
-          setUsers(refreshedUsers);
-        } catch (refreshError) {
-          console.error('User created, but refreshing the table failed:', refreshError);
-        }
+        await fetchUsers()
 
         setToastSeverity('success');
         setToastMessage(`${createdUser.name} (${createdUser.role}) has been created successfully.`,);
@@ -292,8 +272,7 @@ export function UserListPage() {
           ...(password ? { password } : {}),
         })
 
-        const refreshedUsers = await getAllUserApi()
-        setUsers(refreshedUsers)
+        await fetchUsers()
 
         setToastSeverity('success')
         setToastMessage(
@@ -317,7 +296,6 @@ export function UserListPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      // width: 150,
       flex: 1,
       minWidth: 150,
       sortable: false,
@@ -401,7 +379,6 @@ export function UserListPage() {
     {
       field: 'role',
       headerName: 'Role',
-      // width: 190,
       flex: 1,
       minWidth: 190,
       sortable: false,
@@ -483,7 +460,7 @@ export function UserListPage() {
                 User Management
               </Typography>
               <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.65)', mt: 0.5 }}>
-                {users.length} registered accounts in the system
+                {totalCount} registered accounts in the system
               </Typography>
             </Box>
 
@@ -579,7 +556,10 @@ export function UserListPage() {
                 fullWidth
                 label="Filter by Role"
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
+                onChange={(e) => {
+                  setRoleFilter(e.target.value)
+                  setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+                }}
                 size="small"
               >
                 <MenuItem value="all">All Roles</MenuItem>
@@ -594,9 +574,10 @@ export function UserListPage() {
                 fullWidth
                 label="Sort by"
                 value={sortField}
-                onChange={(e) =>
+                onChange={(e) => {
                   setSortField(e.target.value as SortField)
-                }
+                  setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+                }}
                 size="small"
               >
                 <MenuItem value="name">Name</MenuItem>
@@ -609,11 +590,10 @@ export function UserListPage() {
                 fullWidth
                 label="Order"
                 value={sortDirection}
-                onChange={(e) =>
-                  setSortDirection(
-                    e.target.value as SortDirection,
-                  )
-                }
+                onChange={(e) => {
+                  setSortDirection(e.target.value as SortDirection)
+                  setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+                }}
                 size="small"
               >
                 <MenuItem value="asc">
@@ -701,21 +681,24 @@ export function UserListPage() {
               '& .MuiDataGrid-virtualScroller': { minHeight: '200px' },
             }}
           >
+
             <DataGrid
-              rows={sortedUsers}
+              rows={users}
               columns={columns}
               loading={isLoadingUsers}
               getRowId={(row) => row.id}
+              rowCount={totalCount}
+              paginationMode="server"
+              paginationModel={paginationModel}
+              onPaginationModelChange={setPaginationModel}
               pageSizeOptions={[5, 10, 25]}
-              initialState={{
-                pagination: { paginationModel: { pageSize: 5 } },
-              }}
               autoHeight
               disableColumnSorting
               disableColumnMenu
               disableRowSelectionOnClick
               rowHeight={72}
             />
+
           </Box>
         </Box>
       </Container>

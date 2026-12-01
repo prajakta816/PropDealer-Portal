@@ -12,15 +12,27 @@ import { MESSAGES } from '../../constants/messages.js';
 import { StatusCodes } from 'http-status-codes';
 import { ROLES } from '../../constants/roles.js';
 import { ENTITY_TYPES } from '../../constants/entityTypes.js';
+import type { UserFilterRole, UserSortField } from '../../constants/user.js';
+import type { SortDirection } from '../../constants/property.js';
 
 export const getAllUsers = async (req: Request, res: Response, next: NextFunction,) => {
   try {
-    const users = await getAllUsersService();
+    // const users = await getAllUsersService();
+    const { search, role, sortField, sortDirection, page, limit } = req.query;
+
+    const result = await getAllUsersService({
+      search: typeof search === 'string' && search.trim() ? search.trim() : undefined,
+      role: typeof role === 'string' ? (role as UserFilterRole) : undefined,
+      sortField: typeof sortField === 'string' ? (sortField as UserSortField) : undefined,
+      sortDirection: typeof sortDirection === 'string' ? (sortDirection as SortDirection) : undefined,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
 
     return res.status(StatusCodes.OK).json({
       success: true,
       message: MESSAGES.SUCCESS.USERS_RETRIEVED,
-      data: users
+      data: result
     })
   } catch (error) {
     next(error)
