@@ -50,7 +50,7 @@ export function CommissionManagerListPage() {
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [toastSeverity, setToastSeverity] = useState<'success' | 'error'>('success');
 
-    const fetchRequests = useCallback(async () => {
+    const fetchRequests = useCallback(async (isActive: () => boolean = () => true) => {
         setIsLoading(true);
         try {
             const sortField = (sortModel[0]?.field as CommissionSortField) || COMMISSION_SORT_FIELDS.CREATED_AT;
@@ -64,19 +64,29 @@ export function CommissionManagerListPage() {
                 page: paginationModel.page + 1,
                 limit: paginationModel.pageSize,
             });
-            setRequests(response.items || []);
-            setTotalCount(response.total || 0);
+            if (isActive()) {
+                setRequests(response.items || []);
+                setTotalCount(response.total || 0);
+            }
         } catch (error: unknown) {
-            setToastSeverity('error');
-            setToastMessage(
-                error instanceof Error ? error.message : COMMISSION_MESSAGES.TOAST_FETCH_ERROR,
-            );
+            if (isActive()) {
+                setToastSeverity('error');
+                setToastMessage(
+                    error instanceof Error ? error.message : COMMISSION_MESSAGES.TOAST_FETCH_ERROR,
+                );
+            }
         } finally {
-            setIsLoading(false);
+            if (isActive()) {
+                setIsLoading(false);
+            }
         }
     }, [searchQuery, statusFilter, paginationModel, sortModel]);
     useEffect(() => {
-        fetchRequests();
+        let isMounted = true;
+        void fetchRequests(() => isMounted);
+        return () => {
+            isMounted = false;
+        };
     }, [fetchRequests]);
 
     const handleOpenReview = (request: CommissionRequestItem) => {
@@ -268,7 +278,7 @@ export function CommissionManagerListPage() {
                         {COMMISSION_MESSAGES.MANAGER_PAGE_SUBTITLE}
                     </Typography>
                 </Box>
-                <IconButton onClick={fetchRequests} title="Refresh requests">
+                <IconButton onClick={() => void fetchRequests()} title="Refresh requests">
                     <Refresh />
                 </IconButton>
             </Box>

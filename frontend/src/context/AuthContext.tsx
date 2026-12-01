@@ -27,16 +27,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // },[])
 
   useEffect(()=>{
+    let isMounted = true;
+
     const getLoggedInUser = async()=>{
       const savedToken = localStorage.getItem('accessToken');
       if(!savedToken){
-        setUser(null);
-        setIsLoading(false);
+        if (isMounted) {
+          setUser(null);
+          setIsLoading(false);
+        }
         return ;
       }
       try{
         const response = await getCurrentUserApi();
-        setUser(response.data);
+        if (isMounted) {
+          setUser(response.data);
+        }
       } catch (error: unknown) {
         const status =
           typeof error === 'object' && error !== null && 'response' in error
@@ -45,15 +51,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (status === 401) {
           localStorage.removeItem('accessToken');
-          setToken(null);
+          if (isMounted) {
+            setToken(null);
+          }
         }
 
-        setUser(null);
+        if (isMounted) {
+          setUser(null);
+        }
       } finally{
-         setIsLoading(false);
+         if (isMounted) {
+           setIsLoading(false);
+         }
       }
     };
-    getLoggedInUser();
+    void getLoggedInUser();
+
+    return () => {
+      isMounted = false;
+    };
   },[])
    const login = async(email:string, password:string):Promise<{success:boolean;  message?:string}>=>{
       try{

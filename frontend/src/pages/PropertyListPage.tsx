@@ -97,27 +97,37 @@ export function PropertyListPage() {
   };
 
 
-  const fetchBuyers = async () => {
+  const fetchBuyers = async (isActive: () => boolean = () => true) => {
     try {
       setIsLoadingBuyers(true)
       const data = await getAllBuyersApi()
-      setBuyers(data)
+      if (isActive()) {
+        setBuyers(data)
+      }
     } catch (err: unknown) {
       console.error('Failed to load buyers:', err)
     } finally {
-      setIsLoadingBuyers(false)
+      if (isActive()) {
+        setIsLoadingBuyers(false)
+      }
     }
   }
 
-  const fetchProperties = async () => {
+  const fetchProperties = async (isActive: () => boolean = () => true) => {
     try {
       setIsLoadingProperties(true)
       const data = await getAllPropertiesApi()
-      setProperties(data)
+      if (isActive()) {
+        setProperties(data)
+      }
     } catch (err: unknown) {
-      setToastMessage(err instanceof Error ? err.message : 'Failed to load properties')
+      if (isActive()) {
+        setToastMessage(err instanceof Error ? err.message : 'Failed to load properties')
+      }
     } finally {
-      setIsLoadingProperties(false)
+      if (isActive()) {
+        setIsLoadingProperties(false)
+      }
     }
   }
 
@@ -134,9 +144,15 @@ export function PropertyListPage() {
   }
 
   useEffect(() => {
-    fetchProperties()
-    fetchBuyers()
+    let isMounted = true
+
+    void fetchProperties(() => isMounted)
+    void fetchBuyers(() => isMounted)
     setIsLoadingDeals(false)
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
 

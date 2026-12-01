@@ -163,18 +163,30 @@ export function DashboardPage() {
   const [isLoadingStats, setIsLoadingStats] = useState<boolean>(true)
 
   useEffect(() => {
+    let isMounted = true
+
     const fetchStats = async () => {
       setIsLoadingStats(true)
       try {
         const data = await getDashboardStatsApi()
-        setStats(data)
+        if (isMounted) {
+          setStats(data)
+        }
       } catch {
-        setStats(null)
+        if (isMounted) {
+          setStats(null)
+        }
       } finally {
-        setIsLoadingStats(false)
+        if (isMounted) {
+          setIsLoadingStats(false)
+        }
       }
     }
-    fetchStats()
+    void fetchStats()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   const statItems = getStatItems(user?.role, stats)
