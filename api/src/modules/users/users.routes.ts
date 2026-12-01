@@ -5,6 +5,7 @@ import {
   createUserSchema,
   updateUserSchema,
   userIdParamSchema,
+  listUsersQuerySchema
 } from './users.validation.js';
 import {
   createUser,
@@ -24,7 +25,8 @@ router.get(
   '/',
   authenticateToken,
   authorizeRole(ROLES.ADMIN),
-  getAllUsers
+  validate(listUsersQuerySchema, 'request'),
+  getAllUsers,
 );
 
 router.post(
@@ -43,5 +45,7 @@ router.patch(
   validate(updateUserSchema),
   updateUser,
 );
+
+
 
 export default router;

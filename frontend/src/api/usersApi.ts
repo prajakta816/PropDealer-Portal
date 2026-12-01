@@ -30,36 +30,33 @@ interface CreateUserResponse {
     message: string;
   }>;
 }
-export interface userResponse {
-  success: boolean,
-  message: string,
-  data?: CreatedUser[]
+
+export type UserSortField = 'name' | 'email' | 'role' | 'createdAt';
+export type SortDirection = 'asc' | 'desc';
+
+export interface GetUsersQueryParams {
+  search?: string;
+  role?: UserRole;
+  sortField?: UserSortField;
+  sortDirection?: SortDirection;
+  page?: number;
+  limit?: number;
 }
 
-export async function getAllUserApi(): Promise<CreatedUser[]> {
-  try {
-    const response = await apiClient.get<userResponse>('/users');
-    const result = response.data
-    if (!result.success || !Array.isArray(result.data)) {
-      throw new Error(result.message || "failed to get the users");
-    }
-    return result.data;
-  } catch (error: unknown) {
-    if (axios.isAxiosError<userResponse>(error)) {
-      throw new Error(
-        error.response?.data?.message ||
-        'Unable to retrieve users. Please try again.',
-        { cause: error },
-      );
-    }
+export interface PaginatedUsersData {
+  items: CreatedUser[];
+  total: number;
+  page: number;
+  limit: number;
+}
 
-    if (error instanceof Error) {
-      throw error;
-    }
-
-    throw new Error('An unexpected error occurred.', { cause: error });
-
-  }
+export function getAllUserApi(
+  params?: GetUsersQueryParams,
+): Promise<PaginatedUsersData> {
+  return executeApiCall(
+    () => apiClient.get('/users', { params }),
+    'Unable to retrieve users. Please try again.',
+  );
 }
 
 export async function createUserApi(userData: CreateUserRequest,): Promise<CreatedUser> {

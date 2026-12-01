@@ -12,6 +12,7 @@ import {
   updateUserById,
 } from './users.repository.js';
 import type { CreateUserInput, UpdateUserInput } from './users.validation.js';
+import type { FindAllUsersOptions } from './users.types.js';
 
 const createServiceError = (message: string, statusCode: number) => {
   const error = new Error(message) as Error & { statusCode: number };
@@ -19,8 +20,8 @@ const createServiceError = (message: string, statusCode: number) => {
   return error;
 };
 
-export const getAllUsersService = async () => {
-  return getAllUsers();
+export const getAllUsersService = async (options: FindAllUsersOptions = {}) => {
+  return getAllUsers(options);
 };
 
 export const createUserService = async (

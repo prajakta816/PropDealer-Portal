@@ -3,6 +3,38 @@ import { z } from 'zod';
 import { ENTITY_TYPES } from '../../constants/entityTypes.js';
 import { ROLES } from '../../constants/roles.js';
 
+import {
+  USER_FILTER_ROLES,
+  USER_PAGINATION,
+  USER_SORT_FIELDS,
+} from '../../constants/user.js';
+import { SORT_DIRECTION } from '../../constants/property.js';
+
+export const listUsersQuerySchema = z.object({
+  query: z.object({
+    search: z.string().trim().optional(),
+    role: z.enum(USER_FILTER_ROLES).optional(),
+    sortField: z
+      .enum([
+        USER_SORT_FIELDS.NAME,
+        USER_SORT_FIELDS.EMAIL,
+        USER_SORT_FIELDS.ROLE,
+        USER_SORT_FIELDS.CREATED_AT,
+      ])
+      .optional(),
+    sortDirection: z
+      .enum([SORT_DIRECTION.ASC, SORT_DIRECTION.DESC])
+      .optional(),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(USER_PAGINATION.MAX_LIMIT)
+      .optional(),
+  }),
+});
+
 const userSchema = z
   .object({
     entityType: z.literal(ENTITY_TYPES.USER),
