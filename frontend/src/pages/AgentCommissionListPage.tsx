@@ -252,16 +252,17 @@ export function AgentCommissionListPage() {
   ];
 
   return (
-    <Container maxWidth="xl" className="py-8">
-      {/* Page Header */}
-      <Box className="mb-6">
-        <Typography variant="h4" className="font-bold tracking-tight text-slate-900">
-          {COMMISSION_MESSAGES.AGENT_PAGE_TITLE}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" className="mt-1">
-          {COMMISSION_MESSAGES.AGENT_PAGE_SUBTITLE}
-        </Typography>
-      </Box>
+    <Box className="flex-1 p-6 md:p-8" sx={{ background: 'linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #f0fdf4 100%)', minHeight: '100%' }}>
+      <Container maxWidth="xl" disableGutters>
+        {/* Page Header */}
+        <Box sx={{ background: 'linear-gradient(135deg, #5f1e42 0%, #1d4ed8 50%, #2563eb 100%)', borderRadius: '20px', p: { xs: 3, md: 4 }, mb: 4, boxShadow: '0 20px 60px rgba(216, 29, 35, 0.2)' }}>
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#fff' }}>
+            {COMMISSION_MESSAGES.AGENT_PAGE_TITLE}
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mt: 0.5 }}>
+            {COMMISSION_MESSAGES.AGENT_PAGE_SUBTITLE}
+          </Typography>
+        </Box>
       {/* Search & Filter Bar */}
       <Box className="bg-white p-4 rounded-xl border border-slate-200 mb-6 flex flex-wrap items-center gap-4 shadow-sm">
         <TextField
@@ -349,6 +350,7 @@ export function AgentCommissionListPage() {
           {toastMessage}
         </Alert>
       </Snackbar>
-    </Container>
+      </Container>
+    </Box>
   );
 }
