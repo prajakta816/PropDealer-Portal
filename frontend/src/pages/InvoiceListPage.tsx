@@ -71,7 +71,7 @@ export function InvoiceListPage() {
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [toastSeverity, setToastSeverity] = useState<'success' | 'error'>('success');
 
-    const fetchInvoices = useCallback(async () => {
+    const fetchInvoices = useCallback(async (isActive: () => boolean = () => true) => {
         setIsLoading(true);
         try {
             const sortField =
@@ -87,20 +87,30 @@ export function InvoiceListPage() {
                 page: paginationModel.page + 1,
                 limit: paginationModel.pageSize,
             });
-            setInvoices(response.items || []);
-            setTotalCount(response.total || 0);
+            if (isActive()) {
+                setInvoices(response.items || []);
+                setTotalCount(response.total || 0);
+            }
         } catch (error: unknown) {
-            setToastSeverity('error');
-            setToastMessage(
-                error instanceof Error ? error.message : INVOICE_MESSAGES.TOAST_FETCH_ERROR,
-            );
+            if (isActive()) {
+                setToastSeverity('error');
+                setToastMessage(
+                    error instanceof Error ? error.message : INVOICE_MESSAGES.TOAST_FETCH_ERROR,
+                );
+            }
         } finally {
-            setIsLoading(false);
+            if (isActive()) {
+                setIsLoading(false);
+            }
         }
     }, [searchQuery, statusFilter, paginationModel, sortModel]);
 
     useEffect(() => {
-        fetchInvoices();
+        let isMounted = true;
+        void fetchInvoices(() => isMounted);
+        return () => {
+            isMounted = false;
+        };
     }, [fetchInvoices]);
 
     const handleActionSuccess = (msg: string) => {
@@ -268,7 +278,7 @@ export function InvoiceListPage() {
                         </Button>
                     )}
                     <IconButton
-                        onClick={fetchInvoices}
+                        onClick={() => void fetchInvoices()}
                         title={INVOICE_MESSAGES.TOOLTIP_REFRESH}
                     >
                         <Refresh />
