@@ -2,19 +2,23 @@ import { useCallback, useEffect, useState } from 'react';
 import {
     Alert,
     Box,
+    Button,
     Card,
     Chip,
     CircularProgress,
+    FormControl,
     IconButton,
     InputAdornment,
+    InputLabel,
     MenuItem,
+    Select,
     Snackbar,
     TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
 import { DataGrid, type GridColDef, type GridPaginationModel, type GridRenderCellParams, type GridSortModel } from '@mui/x-data-grid';
-import { Refresh, Search, VisibilityOutlined } from '@mui/icons-material';
+import { FilterList, Refresh, RestartAlt, Search, VisibilityOutlined } from '@mui/icons-material';
 import {
     COMMISSION_DEFAULT_PAGE_SIZE,
     COMMISSION_MESSAGES,
@@ -287,49 +291,76 @@ export function CommissionManagerListPage() {
                 </Box>
 
             {/* Filter and Search Bar */}
-            <Card variant="outlined" className="p-4">
-                <Box className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                    <Box className="md:col-span-2">
-                        <TextField
-                            fullWidth
-                            size="small"
-                            placeholder={COMMISSION_MESSAGES.SEARCH_PLACEHOLDER}
-                            value={searchQuery}
+            <Box sx={{ background: '#fff', borderRadius: '20px', border: '1px solid #e2e8f0', p: { xs: 2, md: 3 }, mb: 3 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
+                    {COMMISSION_MESSAGES.SEARCH_SECTION_TITLE}
+                </Typography>
+
+                <TextField
+                    fullWidth
+                    size="small"
+                    placeholder={COMMISSION_MESSAGES.SEARCH_PLACEHOLDER}
+                    value={searchQuery}
+                    onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setPaginationModel((prev) => ({ ...prev, page: 0 }));
+                    }}
+                    sx={{ mb: 2.5 }}
+                    slotProps={{
+                        input: {
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <Search className="text-slate-400" />
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
+                />
+
+                <Box className="mb-2 flex items-center gap-2">
+                    <FilterList fontSize="small" color="primary" />
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                        {COMMISSION_MESSAGES.FILTER_SORT_TITLE}
+                    </Typography>
+                </Box>
+
+                <Box className="flex flex-wrap items-center gap-3">
+                    <FormControl size="small" sx={{ minWidth: 220, flex: 1 }}>
+                        <InputLabel>{COMMISSION_MESSAGES.FILTER_BY_STATUS_LABEL}</InputLabel>
+                        <Select
+                            label={COMMISSION_MESSAGES.FILTER_BY_STATUS_LABEL}
+                            value={statusFilter}
                             onChange={(e) => {
-                                setSearchQuery(e.target.value);
+                                setStatusFilter(e.target.value);
                                 setPaginationModel((prev) => ({ ...prev, page: 0 }));
                             }}
-                            slotProps={{
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Search fontSize="small" color="action" />
-                                        </InputAdornment>
-                                    ),
-                                },
-                            }}
-                        />
-                    </Box>
+                        >
+                            {COMMISSION_STATUS_FILTER_OPTIONS.map((opt) => (
+                                <MenuItem key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
 
-                    <TextField
-                        select
-                        fullWidth
-                        size="small"
-                        label={COMMISSION_MESSAGES.LABEL_STATUS}
-                        value={statusFilter}
-                        onChange={(e) => {
-                            setStatusFilter(e.target.value);
+                    <Button
+                        variant="outlined"
+                        startIcon={<RestartAlt />}
+                        onClick={() => {
+                            setSearchQuery('');
+                            setStatusFilter('');
                             setPaginationModel((prev) => ({ ...prev, page: 0 }));
                         }}
+                        sx={{ borderRadius: '10px', textTransform: 'none', px: 2.5, py: 1, fontWeight: 600 }}
                     >
-                        {COMMISSION_STATUS_FILTER_OPTIONS.map((opt) => (
-                            <MenuItem key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </MenuItem>
-                        ))}
-                    </TextField>
+                        {COMMISSION_MESSAGES.CLEAR_FILTERS}
+                    </Button>
                 </Box>
-            </Card>
+
+                <Typography variant="caption" sx={{ display: 'block', mt: 1.5, color: 'text.secondary' }}>
+                    {COMMISSION_MESSAGES.SHOWING_COUNT(requests.length, totalCount)}
+                </Typography>
+            </Box>
 
             {/* DataGrid Table */}
             <Card variant="outlined">

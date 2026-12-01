@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import {
+  FilterList,
   RestartAlt,
   Search,
   VisibilityOutlined,
@@ -264,46 +265,65 @@ export function AgentCommissionListPage() {
           </Typography>
         </Box>
       {/* Search & Filter Bar */}
-      <Box className="bg-white p-4 rounded-xl border border-slate-200 mb-6 flex flex-wrap items-center gap-4 shadow-sm">
+      <Box sx={{ background: '#fff', borderRadius: '20px', border: '1px solid #e2e8f0', p: { xs: 2, md: 3 }, mb: 3 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
+          {COMMISSION_MESSAGES.SEARCH_SECTION_TITLE}
+        </Typography>
+
         <TextField
+          fullWidth
           size="small"
           placeholder={COMMISSION_MESSAGES.SEARCH_PLACEHOLDER}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          sx={{ minWidth: 320, flex: 1 }}
+          sx={{ mb: 2.5 }}
           slotProps={{
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <Search fontSize="small" />
+                  <Search className="text-slate-400" />
                 </InputAdornment>
               ),
             },
           }}
         />
-        <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>{COMMISSION_MESSAGES.LABEL_STATUS}</InputLabel>
-          <Select
-            label={COMMISSION_MESSAGES.LABEL_STATUS}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+
+        <Box className="mb-2 flex items-center gap-2">
+          <FilterList fontSize="small" color="primary" />
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            {COMMISSION_MESSAGES.FILTER_SORT_TITLE}
+          </Typography>
+        </Box>
+
+        <Box className="flex flex-wrap items-center gap-3">
+          <FormControl size="small" sx={{ minWidth: 220, flex: 1 }}>
+            <InputLabel>{COMMISSION_MESSAGES.FILTER_BY_STATUS_LABEL}</InputLabel>
+            <Select
+              label={COMMISSION_MESSAGES.FILTER_BY_STATUS_LABEL}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              {COMMISSION_STATUS_FILTER_OPTIONS.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <Button
+            variant="outlined"
+            startIcon={<RestartAlt />}
+            onClick={handleResetFilters}
+            sx={{ borderRadius: '10px', textTransform: 'none', px: 2.5, py: 1, fontWeight: 600 }}
           >
-            {COMMISSION_STATUS_FILTER_OPTIONS.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <Button
-          variant="outlined"
-          color="inherit"
-          startIcon={<RestartAlt />}
-          onClick={handleResetFilters}
-          sx={{ textTransform: 'none' }}
-        >
-          Reset
-        </Button>
+            {COMMISSION_MESSAGES.CLEAR_FILTERS}
+          </Button>
+        </Box>
+
+        <Typography variant="caption" sx={{ display: 'block', mt: 1.5, color: 'text.secondary' }}>
+          {COMMISSION_MESSAGES.SHOWING_COUNT(requests.length, totalCount)}
+        </Typography>
       </Box>
 
       <Box className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" sx={{ minHeight: 450 }}>

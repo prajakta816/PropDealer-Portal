@@ -4,8 +4,12 @@ import {
   Box,
   Button,
   Container,
+  FormControl,
   IconButton,
   InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
   Snackbar,
   TextField,
   Tooltip,
@@ -15,6 +19,7 @@ import {
   Add,
   DeleteOutlined,
   EditOutlined,
+  FilterList,
   RestartAlt,
   Search,
   VisibilityOutlined,
@@ -26,9 +31,12 @@ import { ROLES } from '../constants/roles';
 import {
   BUYER_DIALOG_MODES,
   BUYER_MESSAGES,
+  BUYER_SORT_LABELS,
+  BUYER_SORT_OPTIONS,
   BUYER_TABLE_PAGE_SIZE_OPTIONS,
   BUYER_DEFAULT_PAGE_SIZE,
   type BuyerDialogMode,
+  type BuyerSortOption,
 } from '../constants/buyers';
 import { getAllBuyersApi, type BuyerItem } from '../api/buyersApi';
 import { BuyerDialog } from '../component/buyers/BuyerDialog';
@@ -40,6 +48,7 @@ export function BuyerListPage() {
   const [buyers, setBuyers] = useState<BuyerItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<BuyerSortOption>(BUYER_SORT_OPTIONS.NAME);
 
   const [dialogMode, setDialogMode] = useState<BuyerDialogMode | null>(null);
   const [selectedItem, setSelectedItem] = useState<BuyerItem | null>(null);
@@ -79,13 +88,23 @@ export function BuyerListPage() {
   }, []);
 
   const query = searchQuery.trim().toLowerCase();
-  const filteredBuyers = buyers.filter((buyer) => {
-    if (!query) return true;
-    return (
-      buyer.name.toLowerCase().includes(query) ||
-      buyer.email.toLowerCase().includes(query)
-    );
-  });
+  const filteredBuyers = buyers
+    .filter((buyer) => {
+      if (!query) return true;
+      return (
+        buyer.name.toLowerCase().includes(query) ||
+        buyer.email.toLowerCase().includes(query)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === BUYER_SORT_OPTIONS.EMAIL) {
+        return a.email.localeCompare(b.email);
+      }
+      if (sortBy === BUYER_SORT_OPTIONS.CREATED_AT) {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      }
+      return a.name.localeCompare(b.name);
+    });
 
   const openCreate = () => {
     setSelectedItem(null);
@@ -133,6 +152,7 @@ export function BuyerListPage() {
 
   const handleClearSearch = () => {
     setSearchQuery('');
+    setSortBy(BUYER_SORT_OPTIONS.NAME);
   };
 
   const columns: GridColDef<BuyerItem>[] = [
@@ -260,40 +280,72 @@ export function BuyerListPage() {
         </Box>
 
         <Box
-          className="mb-6 rounded-xl border border-slate-200 bg-white p-4"
-          sx={{ boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}
+          sx={{ background: '#fff', borderRadius: '20px', border: '1px solid #e2e8f0', p: { xs: 2, md: 3 }, mb: 3 }}
         >
-          <Box className="flex flex-wrap gap-3">
-            <TextField
-              size="small"
-              placeholder={BUYER_MESSAGES.SEARCH_PLACEHOLDER}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-w-[260px] flex-1"
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Search className="text-slate-400" />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
+            {BUYER_MESSAGES.SEARCH_SECTION_TITLE}
+          </Typography>
+
+          <TextField
+            fullWidth
+            size="small"
+            placeholder={BUYER_MESSAGES.SEARCH_PLACEHOLDER}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            sx={{ mb: 2.5 }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search className="text-slate-400" />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+
+          <Box className="mb-2 flex items-center gap-2">
+            <FilterList fontSize="small" color="primary" />
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              {BUYER_MESSAGES.FILTER_SORT_TITLE}
+            </Typography>
+          </Box>
+
+          <Box className="flex flex-wrap items-center gap-3">
+            <FormControl size="small" sx={{ minWidth: 220, flex: 1 }}>
+              <InputLabel>{BUYER_MESSAGES.SORT_BY_LABEL}</InputLabel>
+              <Select
+                label={BUYER_MESSAGES.SORT_BY_LABEL}
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as BuyerSortOption)}
+              >
+                {Object.values(BUYER_SORT_OPTIONS).map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {BUYER_SORT_LABELS[option]}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
             <Button
               variant="outlined"
-              color="inherit"
               startIcon={<RestartAlt />}
               onClick={handleClearSearch}
               sx={{
-                borderRadius: '8px',
+                borderRadius: '10px',
                 textTransform: 'none',
+                px: 2.5,
+                py: 1,
+                fontWeight: 600,
               }}
             >
-              Clear
+              {BUYER_MESSAGES.CLEAR_FILTERS}
             </Button>
           </Box>
+
+          <Typography variant="caption" sx={{ display: 'block', mt: 1.5, color: 'text.secondary' }}>
+            {BUYER_MESSAGES.SHOWING_COUNT(filteredBuyers.length, buyers.length)}
+          </Typography>
         </Box>
 
 

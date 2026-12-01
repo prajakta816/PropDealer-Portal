@@ -106,7 +106,13 @@ export const COMMISSION_MESSAGES = {
   // Page Headers & Search
   AGENT_PAGE_TITLE: 'Commission Requests',
   AGENT_PAGE_SUBTITLE: 'View and track all commission requests submitted for your closed deals.',
+  SEARCH_SECTION_TITLE: 'Search Commission Requests',
   SEARCH_PLACEHOLDER: 'Search by property title, address, or buyer...',
+  FILTER_SORT_TITLE: 'Filter & Sort',
+  FILTER_BY_STATUS_LABEL: 'Filter by Status',
+  SORT_BY_LABEL: 'Sort by',
+  CLEAR_FILTERS: 'Clear Filters',
+  SHOWING_COUNT: (shown: number, total: number) => `Showing ${shown} of ${total} commission requests`,
   EMPTY_STATE: 'No commission requests found.',
 
   // Dialog Titles & Descriptions
@@ -115,6 +121,17 @@ export const COMMISSION_MESSAGES = {
   VIEW_DIALOG_TITLE: 'Commission Request Details',
 
   FILTER_ALL_STATUS: 'All Statuses',
+
+  SORT_OPTIONS: {
+    PROPERTY_TITLE: 'propertyTitle',
+    AMOUNT_DESC: 'amountDesc',
+    NEWEST: 'newest',
+  },
+  SORT_LABELS: {
+    propertyTitle: 'Property Name',
+    amountDesc: 'Commission Amount (High to Low)',
+    newest: 'Newest First',
+  },
 
   // Sections
   SECTION_PROPERTY_DETAILS: 'Property Information',
