@@ -329,37 +329,83 @@ export function CommissionManagerListPage() {
             </Card>
 
             {/* DataGrid Table */}
-            <Card variant="outlined">
-                <DataGrid
-                    rows={requests}
-                    columns={columns}
-                    rowCount={totalCount}
-                    loading={isLoading}
-                    pageSizeOptions={COMMISSION_TABLE_PAGE_SIZE_OPTIONS}
-                    paginationModel={paginationModel}
-                    paginationMode="server"
-                    onPaginationModelChange={setPaginationModel}
-                    sortingMode="server"
-                    sortModel={sortModel}
-                    onSortModelChange={setSortModel}
-                    autoHeight
-                    disableRowSelectionOnClick
-                    slots={{
-                        loadingOverlay: () => (
-                            <Box className="h-full flex items-center justify-center p-8">
-                                <CircularProgress size={32} />
-                            </Box>
-                        ),
-                    }}
+            <Box
+                sx={{
+                    background: '#fff',
+                    borderRadius: '20px',
+                    border: '1px solid #e2e8f0',
+                    overflow: 'hidden',
+                    boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
+                    mb: 2,
+                }}
+            >
+                <Box
                     sx={{
-                        border: 'none',
+                        '& .MuiDataGrid-root': { border: 'none', fontFamily: 'inherit' },
+                        '& .MuiDataGrid-columnHeaders': {
+                            background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
+                            borderBottom: '2px solid #e2e8f0',
+                        },
+                        '& .MuiDataGrid-columnHeaderTitle': {
+                            fontWeight: 700,
+                            color: '#374151',
+                            fontSize: '0.78rem',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.06em',
+                        },
+                        '& .MuiDataGrid-row': {
+                            transition: 'all 0.18s ease',
+                            cursor: 'default',
+                        },
+                        '& .MuiDataGrid-row:hover': {
+                            background: 'linear-gradient(90deg, #eff6ff, #f8fafc)',
+                            transform: 'scale(1.001)',
+                            boxShadow: '0 2px 12px rgba(37, 99, 235, 0.08)',
+                        },
                         '& .MuiDataGrid-cell': {
+                            borderBottom: '1px solid #f1f5f9',
                             display: 'flex',
                             alignItems: 'center',
                         },
+                        '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
+                            outline: 'none',
+                        },
+                        '& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within': {
+                            outline: 'none',
+                        },
+                        '& .MuiDataGrid-footerContainer': {
+                            borderTop: '1px solid #e2e8f0',
+                            background: 'linear-gradient(90deg, #f8fafc, #f1f5f9)',
+                        },
+                        '& .MuiTablePagination-root': { color: '#64748b' },
+                        '& .MuiDataGrid-virtualScroller': { minHeight: '200px' },
                     }}
-                />
-            </Card>
+                >
+                    <DataGrid
+                        rows={requests}
+                        columns={columns}
+                        rowCount={totalCount}
+                        loading={isLoading}
+                        pageSizeOptions={COMMISSION_TABLE_PAGE_SIZE_OPTIONS}
+                        paginationModel={paginationModel}
+                        paginationMode="server"
+                        onPaginationModelChange={setPaginationModel}
+                        sortingMode="server"
+                        sortModel={sortModel}
+                        onSortModelChange={setSortModel}
+                        autoHeight
+                        disableRowSelectionOnClick
+                        rowHeight={72}
+                        slots={{
+                            loadingOverlay: () => (
+                                <Box className="h-full flex items-center justify-center p-8">
+                                    <CircularProgress size={32} />
+                                </Box>
+                            ),
+                        }}
+                    />
+                </Box>
+            </Box>
 
             <ReviewCommissionDialog
                 open={reviewDialogOpen}
