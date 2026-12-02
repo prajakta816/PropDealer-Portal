@@ -56,3 +56,10 @@ export interface PropertyRecord {
   deals?: PropertyDealSummary[];
   // we include deals here so the frontend doesnt need to fetch them separately
 }
+
+export interface PaginatedPropertiesResult {
+  items: PropertyRecord[];
+  total: number;
+  page: number;
+  limit: number;
+}

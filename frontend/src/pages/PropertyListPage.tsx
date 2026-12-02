@@ -1,11 +1,12 @@
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, useCallback, useEffect, type FormEvent } from 'react'
 import { Alert, Box, Button, Chip, Container, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, Select, Snackbar, TextField, Tooltip, Typography, CircularProgress, } from '@mui/material'
-import { Add,Close, CurrencyRupee, EditOutlined, FilterList, HandshakeOutlined, HomeWorkOutlined, LocationOnOutlined, RequestQuoteOutlined, RestartAlt, Search, VisibilityOutlined, } from '@mui/icons-material'
-import { DataGrid, type GridColDef, type GridRenderCellParams, } from '@mui/x-data-grid'
+import { Add, Close, CurrencyRupee, EditOutlined, FilterList, HandshakeOutlined, HomeWorkOutlined, LocationOnOutlined, RequestQuoteOutlined, RestartAlt, Search, VisibilityOutlined, } from '@mui/icons-material'
+import { DataGrid, type GridColDef, type GridPaginationModel, type GridRenderCellParams, } from '@mui/x-data-grid'
 import { Link as RouterLink } from 'react-router-dom'
 
 import UserFormDialog from '../component/UserFormDialog'
 import { useAuth } from '../context'
+import { useDebounce } from '../hooks/useDebounce'
 import { getAllBuyersApi, type BuyerItem } from '../api/buyersApi'
 import {
   getAllPropertiesApi,
@@ -18,16 +19,28 @@ import {
   updateDealApi,
 } from '../api/dealsApi'
 import { RaiseCommissionDialog } from '../component/commissions/RaiseCommissionDialog';
-import { COMMISSION_MESSAGES, COMMISSION_REQUEST_STATUS } from '../constants/commissions';
+import { COMMISSION_MESSAGES, COMMISSION_REQUEST_STATUS, } from '../constants/commissions';
 
 import { ROLES } from '../constants/roles'
-import { PROPERTY_STATUS_CONFIG, type Property, type PropertyStatus } from '../constants/properties'
+import {
+  PROPERTY_DEFAULT_PAGE_SIZE,
+  PROPERTY_FILTER_ALL,
+  PROPERTY_MESSAGES,
+  PROPERTY_SORT_FIELDS,
+  PROPERTY_SORT_LABELS,
+  PROPERTY_STATUS_CONFIG,
+  PROPERTY_TABLE_PAGE_SIZE_OPTIONS,
+  SORT_DIRECTION_LABELS,
+  SORT_DIRECTIONS,
+  type Property,
+  type PropertySortField,
+  type PropertyStatus,
+  type SortDirection,
+} from '../constants/properties'
 import { type Deal, type DealStatus } from '../constants/deals'
 
 type ModalMode = 'create' | 'edit' | 'view' | null
 type DealModalMode = 'create' | 'edit' | 'view' | 'history' | null
-type SortField = 'title' | 'address' | 'basePrice' | 'status'
-type SortDirection = 'asc' | 'desc'
 
 function formatPrice(price: number): string {
   return `${price.toLocaleString('en-IN')}`
@@ -79,9 +92,15 @@ export function PropertyListPage() {
   const [isLoadingBuyers, setIsLoadingBuyers] = useState(true)
 
   const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [sortField, setSortField] = useState<SortField>('title')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
+  const debouncedSearch = useDebounce(searchQuery, 350)
+  const [statusFilter, setStatusFilter] = useState<string>(PROPERTY_FILTER_ALL)
+  const [sortField, setSortField] = useState<PropertySortField>(PROPERTY_SORT_FIELDS.TITLE)
+  const [sortDirection, setSortDirection] = useState<SortDirection>(SORT_DIRECTIONS.ASC)
+  const [totalCount, setTotalCount] = useState(0)
+  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
+    page: 0,
+    pageSize: PROPERTY_DEFAULT_PAGE_SIZE,
+  })
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
 
@@ -113,23 +132,39 @@ export function PropertyListPage() {
     }
   }
 
-  const fetchProperties = async (isActive: () => boolean = () => true) => {
-    try {
-      setIsLoadingProperties(true)
-      const data = await getAllPropertiesApi()
-      if (isActive()) {
-        setProperties(data)
+  const fetchProperties = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      try {
+        setIsLoadingProperties(true)
+        const result = await getAllPropertiesApi({
+          search: debouncedSearch.trim() || undefined,
+          status:
+            statusFilter !== PROPERTY_FILTER_ALL
+              ? (statusFilter as PropertyStatus)
+              : undefined,
+          sortField,
+          sortDirection,
+          page: paginationModel.page + 1,
+          limit: paginationModel.pageSize,
+        })
+        if (isActive()) {
+          setProperties(result.items || [])
+          setTotalCount(result.total || 0)
+        }
+      } catch (err: unknown) {
+        if (isActive()) {
+          setToastMessage(
+            err instanceof Error ? err.message : PROPERTY_MESSAGES.FAILED_TO_LOAD,
+          )
+        }
+      } finally {
+        if (isActive()) {
+          setIsLoadingProperties(false)
+        }
       }
-    } catch (err: unknown) {
-      if (isActive()) {
-        setToastMessage(err instanceof Error ? err.message : 'Failed to load properties')
-      }
-    } finally {
-      if (isActive()) {
-        setIsLoadingProperties(false)
-      }
-    }
-  }
+    },
+    [debouncedSearch, statusFilter, sortField, sortDirection, paginationModel],
+  )
 
   const fetchDealsForProperty = async (propertyId: string) => {
     try {
@@ -144,9 +179,22 @@ export function PropertyListPage() {
   }
 
   useEffect(() => {
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+  }, [debouncedSearch])
+
+  useEffect(() => {
     let isMounted = true
 
     void fetchProperties(() => isMounted)
+
+    return () => {
+      isMounted = false
+    }
+  }, [fetchProperties])
+
+  useEffect(() => {
+    let isMounted = true
+
     void fetchBuyers(() => isMounted)
     setIsLoadingDeals(false)
 
@@ -486,43 +534,12 @@ export function PropertyListPage() {
   }
 
 
-  const query = searchQuery.trim().toLowerCase()
-
-  const filteredProperties = properties.filter((property) => {
-    const matchesSearch = !query || property.title.toLowerCase().includes(query) || property.address.toLowerCase().includes(query)
-
-    const matchesStatus =
-      statusFilter === 'all' || property.status === statusFilter
-
-    return matchesSearch && matchesStatus
-  })
-
-  const sortedProperties = [...filteredProperties].sort((a, b) => {
-    let result = 0
-
-    switch (sortField) {
-      case 'title':
-        result = a.title.localeCompare(b.title)
-        break
-      case 'address':
-        result = a.address.localeCompare(b.address)
-        break
-      case 'basePrice':
-        result = a.basePrice - b.basePrice
-        break
-      case 'status':
-        result = a.status.localeCompare(b.status)
-        break
-    }
-
-    return sortDirection === 'asc' ? result : -result
-  })
-
   const handleClearFilters = () => {
     setSearchQuery('')
-    setStatusFilter('all')
-    setSortField('title')
-    setSortDirection('asc')
+    setStatusFilter(PROPERTY_FILTER_ALL)
+    setSortField(PROPERTY_SORT_FIELDS.TITLE)
+    setSortDirection(SORT_DIRECTIONS.ASC)
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
   }
 
   const propertyDeals = deals.filter(
@@ -707,11 +724,11 @@ export function PropertyListPage() {
           <Box className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <Box>
               <Typography variant="h4" component="h1" sx={{ fontWeight: 800, color: '#fff' }} >
-                Property Management
+                {PROPERTY_MESSAGES.TITLE}
               </Typography>
 
               <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mt: 0.5 }} >
-                {properties.length} properties listed in the system
+                {PROPERTY_MESSAGES.TOTAL_LISTED(totalCount)}
               </Typography>
             </Box>
             {/* Page heading end  */}
@@ -724,7 +741,7 @@ export function PropertyListPage() {
                 startIcon={<Add />}
                 sx={{ background: '#fff', color: '#1d4ed8', fontWeight: 700, borderRadius: '12px', px: 3, py: 1.5, textTransform: 'none', '&:hover': { background: '#eff6ff' }, }}
               >
-                Add New Property
+                {PROPERTY_MESSAGES.ADD_BUTTON}
               </Button>
             )}
           </Box>
@@ -734,13 +751,13 @@ export function PropertyListPage() {
         <Box
           sx={{ background: '#fff', borderRadius: '20px', border: '1px solid #e2e8f0', p: { xs: 2, md: 3 }, mb: 3, }} >
           <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }} >
-            Search Properties
+            {PROPERTY_MESSAGES.SEARCH_TITLE}
           </Typography>
 
           <TextField
             fullWidth
             size="small"
-            placeholder="Search properties by title or address..."
+            placeholder={PROPERTY_MESSAGES.SEARCH_PLACEHOLDER}
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             slotProps={{
@@ -757,7 +774,7 @@ export function PropertyListPage() {
           <Box className="mt-5 flex items-center gap-2">
             <FilterList color="primary" />
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-              Filter & Sort
+              {PROPERTY_MESSAGES.FILTER_SORT_TITLE}
             </Typography>
           </Box>
 
@@ -766,30 +783,57 @@ export function PropertyListPage() {
               select
               fullWidth
               size="small"
-              label="Filter by Status"
+              label={PROPERTY_MESSAGES.FILTER_BY_STATUS_LABEL}
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
+              onChange={(event) => {
+                setStatusFilter(event.target.value)
+                setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+              }}
             >
-              <MenuItem value="all">All Statuses</MenuItem>
-              <MenuItem value="available">Available</MenuItem>
-              <MenuItem value="under_negotiation"> Under Negotiation </MenuItem>
-              <MenuItem value="sold">Sold</MenuItem>
+              <MenuItem value={PROPERTY_FILTER_ALL}>
+                {PROPERTY_MESSAGES.ALL_STATUSES_LABEL}
+              </MenuItem>
+              {Object.entries(PROPERTY_STATUS_CONFIG).map(([status, config]) => (
+                <MenuItem key={status} value={status}>
+                  {config.label}
+                </MenuItem>
+              ))}
             </TextField>
 
             <TextField
               select
               fullWidth
               size="small"
-              label="Sort by"
+              label={PROPERTY_MESSAGES.SORT_BY_LABEL}
               value={sortField}
-              onChange={(event) =>
-                setSortField(event.target.value as SortField)
-              }
+              onChange={(event) => {
+                setSortField(event.target.value as PropertySortField)
+                setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+              }}
             >
-              <MenuItem value="title">Property Name</MenuItem>
-              <MenuItem value="address">Address</MenuItem>
-              <MenuItem value="basePrice">Base Price</MenuItem>
-              <MenuItem value="status">Status</MenuItem>
+              {Object.values(PROPERTY_SORT_FIELDS).map((field) => (
+                <MenuItem key={field} value={field}>
+                  {PROPERTY_SORT_LABELS[field]}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              select
+              fullWidth
+              size="small"
+              label={PROPERTY_MESSAGES.ORDER_LABEL}
+              value={sortDirection}
+              onChange={(event) => {
+                setSortDirection(event.target.value as SortDirection)
+                setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }))
+              }}
+            >
+              {Object.values(SORT_DIRECTIONS).map((direction) => (
+                <MenuItem key={direction} value={direction}>
+                  {SORT_DIRECTION_LABELS[direction]}
+                </MenuItem>
+              ))}
             </TextField>
 
             <Button
@@ -798,27 +842,27 @@ export function PropertyListPage() {
               startIcon={<RestartAlt />}
               sx={{ minWidth: { xs: '100%', md: 160 }, textTransform: 'none', }}
             >
-              Clear Filters
+              {PROPERTY_MESSAGES.CLEAR_FILTERS}
             </Button>
           </Box>
 
           <Typography variant="caption" sx={{ display: 'block', mt: 1.5, color: '#64748b' }} >
-            Showing {sortedProperties.length} of {properties.length}{' '}
-            properties
+            {PROPERTY_MESSAGES.SHOWING_COUNT(properties.length, totalCount)}
           </Typography>
         </Box>
 
         {/* Property table */}
         <Box sx={{ background: '#fff', borderRadius: '20px', overflow: 'hidden', mb: 2, }} >
           <DataGrid
-            rows={sortedProperties}
+            rows={properties}
             columns={columns}
             loading={isLoadingProperties}
             getRowId={(row) => row.id}
-            pageSizeOptions={[5, 10, 25]}
-            initialState={{
-              pagination: { paginationModel: { pageSize: 5 } },
-            }}
+            rowCount={totalCount}
+            paginationMode="server"
+            paginationModel={paginationModel}
+            onPaginationModelChange={setPaginationModel}
+            pageSizeOptions={[...PROPERTY_TABLE_PAGE_SIZE_OPTIONS]}
             autoHeight
             disableRowSelectionOnClick
             rowHeight={72}
@@ -977,7 +1021,8 @@ export function PropertyListPage() {
         </DialogContent>
 
         <DialogActions className="!px-6 !pb-5">
-          <Button onClick={closeModal} variant="outlined" disabled={isSavingProperty}>
+          <Button onClick={closeModal} variant="outlined" disabled={isSavingProperty}   className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
+>
             {modalMode === 'view' ? 'Close' : 'Cancel'}
           </Button>
 
@@ -1300,15 +1345,18 @@ export function PropertyListPage() {
                               </Tooltip>
 
                               {isAgent && (
-                                <Button
-                                  size="small"
-                                  variant="contained"
-                                  disabled={deal.status === 'Closed' || deal.status === 'Lost' || dealProperty.status === 'sold'}
-                                  sx={{ textTransform: 'none' }}
-                                  onClick={() => openEditDeal(deal)}
-                                >
-                                  Edit Deal
-                                </Button>
+                                <Tooltip title="edit deal" arrow>
+                                  <span className="inline-flex">
+                                    <IconButton
+                                      size="small"
+                                      disabled={deal.status === 'Closed' || deal.status === 'Lost' || dealProperty.status === 'sold'}
+                                      onClick={() => openEditDeal(deal)}
+                                    >
+                                      <EditOutlined fontSize="small" />
+                                    </IconButton>
+                                  </span>
+
+                                </Tooltip>
                               )}
                             </Box>
                           </Box>
@@ -1328,6 +1376,7 @@ export function PropertyListPage() {
             <Button
               onClick={handleCancelDeal}
               disabled={isSavingDeal}
+              className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
             >
               {openedFromHistory ? 'Back to History' : 'Cancel'}
             </Button>
@@ -1407,7 +1456,7 @@ export function PropertyListPage() {
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setConfirmLostOpen(false)} variant="outlined">
+          <Button onClick={() => setConfirmLostOpen(false)} className="!normal-case !bg-red-600 !text-white hover:!bg-red-700">
             Cancel
           </Button>
           <Button

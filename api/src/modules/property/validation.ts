@@ -1,4 +1,35 @@
 import { z } from 'zod';
+import {
+  PROPERTY_PAGINATION,
+  PROPERTY_SORT_FIELDS,
+  PROPERTY_STATUS_VALUES,
+  SORT_DIRECTION,
+} from '../../constants/property.js';
+
+export const listPropertiesQuerySchema = z.object({
+  query: z.object({
+    search: z.string().trim().optional(),
+    status: z.enum(PROPERTY_STATUS_VALUES).optional(),
+    sortField: z
+      .enum([
+        PROPERTY_SORT_FIELDS.TITLE,
+        PROPERTY_SORT_FIELDS.ADDRESS,
+        PROPERTY_SORT_FIELDS.BASE_PRICE,
+        PROPERTY_SORT_FIELDS.STATUS,
+      ])
+      .optional(),
+    sortDirection: z
+      .enum([SORT_DIRECTION.ASC, SORT_DIRECTION.DESC])
+      .optional(),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(PROPERTY_PAGINATION.MAX_LIMIT)
+      .optional(),
+  }),
+});
 
 export const createPropertySchema = z
   .object({
