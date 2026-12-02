@@ -4,6 +4,7 @@ import type { UserRole } from '../constants/roles'
 
 import { AuthContext } from './authContextDef'
 import {loginApi,getCurrentUserApi, type AuthUser} from '../api/authApi'
+import type { User } from './authConstants';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 
@@ -124,6 +125,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return allowedRoles.includes(user.role)
   }
 
+  const updateUser = (updateUser : AuthUser) => {
+      setUser(updateUser);
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -134,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         hasRole,
+        updateUser
       }}
     >
       {children}
