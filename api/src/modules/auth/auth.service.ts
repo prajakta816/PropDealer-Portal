@@ -2,9 +2,9 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import { env } from "../../config/env.js";
-import { findUserByEmail, findUserById } from './auth.repository.js';
-import type { loginInput } from "./auth.validation.js";
-import type { LoginServiceResult , CurrentUserServiceResult } from "./auth.types.js";
+import { findUserByEmail, findUserById , findUserByIdWithPassword, updateUserProfile} from './auth.repository.js';
+import type { loginInput , UpdateProfileInput } from "./auth.validation.js";
+import type { LoginServiceResult , CurrentUserServiceResult, UpdateProfileServiceResult } from "./auth.types.js";
 
 import { MESSAGES } from "../../constants/messages.js";
 import { StatusCodes } from 'http-status-codes';
@@ -56,3 +56,38 @@ export const getCurrentUserService = async(userId: string):Promise<CurrentUserSe
         role:user.role
     }
 }
+
+export const updateProfileService = async (
+    userId: string,
+    input: UpdateProfileInput,
+): Promise<UpdateProfileServiceResult> => {
+    const existingUser = await findUserByIdWithPassword(userId);
+    if (!existingUser) {
+        throw createAuthError(MESSAGES.ERROR.USER_NOT_FOUND, StatusCodes.NOT_FOUND);
+    }
+
+    if (input.email && input.email !== existingUser.email) {
+        const emailTaken = await findUserByEmail(input.email);
+        if (emailTaken) {
+            throw createAuthError('Email is already in use', StatusCodes.CONFLICT);
+        }
+    }
+
+    const updateData: { name?: string; email?: string; passwordHash?: string } = {};
+    if (input.name !== undefined) updateData.name = input.name;
+    if (input.email !== undefined) updateData.email = input.email;
+
+    if (input.newPassword) {
+        const isCurrentValid = await bcrypt.compare(
+            input.currentPassword ?? '',
+            existingUser.passwordHash,
+        );
+        if (!isCurrentValid) {
+            throw createAuthError('Current password is incorrect', StatusCodes.BAD_REQUEST);
+        }
+        updateData.passwordHash = await bcrypt.hash(input.newPassword, 10);
+    }
+
+    const updated = await updateUserProfile(userId, updateData);
+    return { data: updated };
+};

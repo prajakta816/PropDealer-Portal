@@ -19,3 +19,6 @@ export interface CurrentUserServiceResult {
   role: UserRole;
 }
 
+export interface UpdateProfileServiceResult {
+  data: AuthUserData;
+}

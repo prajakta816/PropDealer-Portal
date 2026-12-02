@@ -23,3 +23,31 @@ export const findUserById = (id: string) => {
     },
   });
 };
+
+export const findUserByIdWithPassword = (id: string) => {
+  return prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      passwordHash: true,
+      role: true,
+    },
+  });
+};
+
+export const updateUserProfile = (
+  id: string,
+  data: { name?: string; email?: string; passwordHash?: string },
+) => {
+  return prisma.user.update({
+    where: { id },
+    data,
+    select: {
+      name: true,
+      email: true,
+      role: true,
+    },
+  });
+};

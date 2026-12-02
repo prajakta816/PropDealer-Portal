@@ -4,8 +4,8 @@ import {
   type NextFunction,
 } from "express";
 
-import { getCurrentUserService, loginService,} from "./auth.service.js";
-import { loginInput } from "./auth.validation.js";
+import { getCurrentUserService, loginService,updateProfileService} from "./auth.service.js";
+import { loginInput, UpdateProfileInput } from "./auth.validation.js";
 
 import { MESSAGES } from '../../constants/messages.js';
 import { StatusCodes } from "http-status-codes";
@@ -83,3 +83,37 @@ export const getCurrentUser = async ( req: Request, res: Response, next: NextFun
     return next(error);
   }
 };
+
+export const updateProfile = async ( req: Request , res: Response , next: NextFunction)=>{
+  try{
+    if(!req.user?.id){
+      return res.status(StatusCodes.UNAUTHORIZED).json({
+        success: false,
+        message: MESSAGES.ERROR.NOT_AUTHENTICATED,
+      });
+    }
+
+    const input = req.body as UpdateProfileInput
+    const result = await updateProfileService(req.user.id , input);
+
+    return res.status(StatusCodes.OK).json({
+      success: true,
+      message : "Profile updated successfully",
+      data: result.data
+    });
+    }catch(error){
+      if (
+      error instanceof Error &&
+      'statusCode' in error &&
+      typeof error.statusCode === 'number'
+    ) {
+      return res.status(error.statusCode).json({
+        success: false,
+        statusCode: error.statusCode,
+        message: error.message,
+      });
+    }
+
+    return next(error);
+  }
+}
