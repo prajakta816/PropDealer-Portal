@@ -1,11 +1,16 @@
 import { prisma } from '../../../prisma/prisma.js';
-import { PROPERTY_SORT_FIELDS, SORT_DIRECTION } from '../../constants/property.js';
+import {
+  PROPERTY_PAGINATION,
+  PROPERTY_SORT_FIELDS,
+  SORT_DIRECTION,
+} from '../../constants/property.js';
 import type { PropertyStatus, PropertySortField, SortDirection } from '../../constants/property.js';
 import type {
   CreatePropertyRepoInput,
   UpdatePropertyRepoInput,
   PropertyRecord,
   PropertyDealSummary,
+  PaginatedPropertiesResult,
 } from './types.js';
 
 
@@ -78,35 +83,54 @@ export interface FindAllPropertiesOptions {
   status?: PropertyStatus;
   sortField?: PropertySortField;
   sortDirection?: SortDirection;
+  page?: number;
+  limit?: number;
 }
 
 
 export const findAll = async (
   options: FindAllPropertiesOptions = {},
-): Promise<PropertyRecord[]> => {
+): Promise<PaginatedPropertiesResult> => {
   const {
     search,
     status,
     sortField = PROPERTY_SORT_FIELDS.TITLE,
     sortDirection = SORT_DIRECTION.ASC,
+    page = PROPERTY_PAGINATION.DEFAULT_PAGE,
+    limit = PROPERTY_PAGINATION.DEFAULT_LIMIT,
   } = options;
 
-  const rows = await prisma.property.findMany({
-    where: {
-      ...(status ? { status } : {}),
-      ...(search
-        ? {
+  const skip = (page - 1) * limit;
+
+  const where = {
+    ...(status ? { status } : {}),
+    ...(search
+      ? {
           OR: [
-            { title: { contains: search, mode: 'insensitive' } },
-            { address: { contains: search, mode: 'insensitive' } },
+            { title: { contains: search, mode: 'insensitive' as const } },
+            { address: { contains: search, mode: 'insensitive' as const } },
           ],
         }
-        : {}),
-    },
-    orderBy: { [sortField]: sortDirection },
-    include: propertyInclude,
-  });
-  return rows.map(normaliseProperty);
+      : {}),
+  };
+
+  const [total, rows] = await Promise.all([
+    prisma.property.count({ where }),
+    prisma.property.findMany({
+      where,
+      orderBy: [{ [sortField]: sortDirection }, { createdAt: 'desc' }],
+      skip,
+      take: limit,
+      include: propertyInclude,
+    }),
+  ]);
+
+  return {
+    items: rows.map(normaliseProperty),
+    total,
+    page,
+    limit,
+  };
 };
 
 export const findById = async (id: string): Promise<PropertyRecord | null> => {

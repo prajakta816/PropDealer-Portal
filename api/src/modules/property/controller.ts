@@ -24,13 +24,15 @@ export const getAll = async (
   next: NextFunction,
 ) => {
   try {
-    const { search, status, sortField, sortDirection } = req.query;
+    const { search, status, sortField, sortDirection, page, limit } = req.query;
 
     const data = await getAllProperties({
-      search: typeof search === 'string' ? search : undefined,
+      search: typeof search === 'string' && search.trim() ? search.trim() : undefined,
       status: typeof status === 'string' ? (status as PropertyStatus) : undefined,
       sortField: typeof sortField === 'string' ? (sortField as PropertySortField) : undefined,
       sortDirection: typeof sortDirection === 'string' ? (sortDirection as SortDirection) : undefined,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
     });
 
     return res.status(StatusCodes.OK).json({

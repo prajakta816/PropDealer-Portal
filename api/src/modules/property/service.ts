@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import { MESSAGES } from '../../constants/messages.js';
-import type { PropertyRecord } from './types.js';
+import type { PaginatedPropertiesResult, PropertyRecord } from './types.js';
 import {
   findAll,
   findById,
@@ -27,7 +27,7 @@ const createServiceError = (message: string, statusCode: number) => {
 
 export const getAllProperties = async (
   options: FindAllPropertiesOptions,
-): Promise<PropertyRecord[]> => {
+): Promise<PaginatedPropertiesResult> => {
   return findAll(options);
 };
 

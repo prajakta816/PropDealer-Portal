@@ -1,17 +1,12 @@
 import axios from 'axios';
 import apiClient from './apiClient';
+import { executeApiCall } from './apiHandler';
 import type {
   Property,
   PropertyStatus,
   PropertySortField,
   SortDirection,
 } from '../constants/properties';
-
-interface PropertyListResponse {
-  success: boolean;
-  message: string;
-  data: Property[];
-}
 
 interface PropertySingleResponse {
   success: boolean;
@@ -29,6 +24,15 @@ export interface GetPropertiesQueryParams {
   status?: PropertyStatus;
   sortField?: PropertySortField;
   sortDirection?: SortDirection;
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginatedPropertiesData {
+  items: Property[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface CreatePropertyRequest {
@@ -43,30 +47,13 @@ export interface UpdatePropertyRequest {
   basePrice?: number;
 }
 
-export async function getAllPropertiesApi(
+export function getAllPropertiesApi(
   params?: GetPropertiesQueryParams,
-): Promise<Property[]> {
-  try {
-    const response = await apiClient.get<PropertyListResponse>('/properties', {
-      params,
-    });
-    const result = response.data;
-
-    if (!result.success || !Array.isArray(result.data)) {
-      throw new Error(result.message || 'Failed to retrieve properties.');
-    }
-
-    return result.data;
-  } catch (error: unknown) {
-    if (axios.isAxiosError<PropertyListResponse>(error)) {
-      throw new Error(
-        error.response?.data?.message || 'Unable to retrieve properties. Please try again.',
-        { cause: error },
-      );
-    }
-    if (error instanceof Error) throw error;
-    throw new Error('An unexpected error occurred.', { cause: error });
-  }
+): Promise<PaginatedPropertiesData> {
+  return executeApiCall(
+    () => apiClient.get('/properties', { params }),
+    'Unable to retrieve properties. Please try again.',
+  );
 }
 
 export async function getPropertyByIdApi(id: string): Promise<Property> {
