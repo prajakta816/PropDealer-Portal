@@ -304,7 +304,7 @@ export function ReviewCommissionDialog({
       <Divider />
 
       <DialogActions className="!px-6 !py-3 flex justify-between">
-        <Button onClick={handleClose} disabled={isSubmitting} color="inherit">
+        <Button onClick={handleClose} disabled={isSubmitting} className="!normal-case !bg-red-600 !text-white hover:!bg-red-700">
           {COMMISSION_MESSAGES.BUTTON_CLOSE}
         </Button>
 
@@ -337,7 +337,7 @@ export function ReviewCommissionDialog({
               </>
             ) : (
               <>
-                <Button onClick={handleCancelReject} disabled={isSubmitting}>
+                <Button onClick={handleCancelReject} disabled={isSubmitting} className="!normal-case !bg-red-600 !text-white hover:!bg-red-700">
                   {COMMISSION_MESSAGES.BUTTON_CANCEL}
                 </Button>
                 <Button

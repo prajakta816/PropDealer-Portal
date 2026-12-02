@@ -271,8 +271,8 @@ export function MasterDataDialog({
                 {isViewMode ? (
                     <Button
                         onClick={handleClose}
-                        variant="contained"
-                        sx={{ px: 3, borderRadius: 2, fontWeight: 700, textTransform: 'none' }}
+                        className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
+                        sx={{ px: 3, borderRadius: 2, fontWeight: 700 }}
                     >
                         Close
                     </Button>
@@ -281,7 +281,7 @@ export function MasterDataDialog({
                         <Button
                             onClick={handleClose}
                             disabled={isSubmitting}
-                            sx={{ textTransform: 'none' }}
+                            className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
                         >
                             Cancel
                         </Button>

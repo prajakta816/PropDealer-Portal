@@ -136,7 +136,7 @@ export function EditProfileDialog({ open, onClose, onSuccess }: EditProfileDialo
                         required
                     />
                     <Box>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'inline', mr: 1 }}>
                             {PROFILE_MESSAGES.LABEL_ROLE}
                         </Typography>
                         <Chip label={user?.role ?? ''} size="small" color="primary" />
@@ -176,7 +176,7 @@ export function EditProfileDialog({ open, onClose, onSuccess }: EditProfileDialo
             </DialogContent>
 
             <DialogActions className="!px-6 !pb-5">
-                <Button onClick={onClose} disabled={isSubmitting}>
+                <Button onClick={onClose} disabled={isSubmitting} className="!normal-case !bg-red-600 !text-white hover:!bg-red-700">
                     {PROFILE_MESSAGES.BUTTON_CANCEL}
                 </Button>
                 <Button

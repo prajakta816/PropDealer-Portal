@@ -296,8 +296,8 @@ export function UserListPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      flex: 1,
-      minWidth: 150,
+      flex:0.5,
+      minWidth:80,
       sortable: false,
       align: 'center',
       headerAlign: 'center',
@@ -340,8 +340,8 @@ export function UserListPage() {
     },
     {
       field: 'name',
-      headerName: 'User',
-      flex: 1,
+      headerName: 'name',
+      flex: 0.5,
       minWidth: 200,
       sortable: false,
       renderCell: (params: GridRenderCellParams) => (
@@ -367,7 +367,7 @@ export function UserListPage() {
     {
       field: 'email',
       headerName: 'Email Address',
-      flex: 1.4,
+      flex:0.5,
       minWidth: 220,
       sortable: false,
       renderCell: (params: GridRenderCellParams) => (
@@ -379,7 +379,7 @@ export function UserListPage() {
     {
       field: 'role',
       headerName: 'Role',
-      flex: 1,
+      flex: 0.5,
       minWidth: 190,
       sortable: false,
       renderCell: (params: GridRenderCellParams) => (
@@ -915,7 +915,9 @@ export function UserListPage() {
             )}
 
             <Box className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
-              <Button onClick={closeModal} className="!normal-case !text-slate-600">
+              <Button onClick={closeModal}
+                className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
+              >
                 Cancel
               </Button>
               <Box className="flex items-center gap-3">
@@ -996,7 +998,7 @@ export function UserListPage() {
                 fullWidth
                 onClick={closeModal}
                 variant="contained"
-                className="!rounded-xl !bg-blue-600 !normal-case"
+                className="!rounded-xl !bg-red-600 !text-white hover:!bg-red-700 !normal-case"
               >
                 Close
               </Button>
