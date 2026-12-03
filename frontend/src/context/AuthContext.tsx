@@ -99,12 +99,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           response?: {
             data?: {
               message?: string;
+              errors?: Array<{ field: string; message: string }>;
             };
           };
         };
 
+        const validationError = apiError.response?.data?.errors?.[0]?.message;
         message =
-          apiError.response?.data?.message ?? message;
+          validationError ?? apiError.response?.data?.message ?? message;
       }
 
       return {
