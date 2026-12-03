@@ -30,7 +30,7 @@ export function LoginPage() {
       setEmailError('Email address is required')
       return false
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/
     if (!emailRegex.test(trimmed)) {
       setEmailError('Please enter a valid email address')
       return false
