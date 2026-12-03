@@ -28,3 +28,10 @@ export interface BuyerRecord {
   updatedById: string | null;
   updatedBy?: AuditUser | null;
 }
+
+export interface PaginatedBuyersResult {
+  items: BuyerRecord[];
+  total: number;
+  page: number;
+  limit: number;
+}

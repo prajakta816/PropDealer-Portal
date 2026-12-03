@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import { MESSAGES } from '../../constants/messages.js';
-import type { BuyerRecord } from './types.js';
+import type { BuyerRecord, PaginatedBuyersResult } from './types.js';
 import {
   findAll,
   findById,
@@ -8,6 +8,7 @@ import {
   create,
   update,
   remove,
+  type FindAllBuyersOptions,
 } from './repository.js';
 import type {
   CreateBuyerInput,
@@ -20,8 +21,10 @@ const createServiceError = (message: string, statusCode: number) => {
   return error;
 };
 
-export const getAllBuyers = async (): Promise<BuyerRecord[]> => {
-  return findAll();
+export const getAllBuyers = async (
+  options: FindAllBuyersOptions = {},
+): Promise<PaginatedBuyersResult> => {
+  return findAll(options);
 };
 
 export const getBuyerById = async (id: string): Promise<BuyerRecord> => {

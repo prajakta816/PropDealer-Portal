@@ -6,6 +6,7 @@ import {
 import { validate } from '../../middleware/validate.middleware.js';
 import { ROLES } from '../../constants/roles.js';
 import {
+  listBuyersQuerySchema,
   createBuyerSchema,
   updateBuyerRequestSchema,
   buyerIdParamSchema,
@@ -25,6 +26,7 @@ router.use(authenticateToken);
 router.get(
   '/',
   authorizeRole(ROLES.AGENT, ROLES.ADMIN),
+  validate(listBuyersQuerySchema, 'request'),
   getAll,
 );
 
