@@ -378,6 +378,8 @@ export function CommissionManagerListPage() {
                     onSortModelChange={setSortModel}
                     autoHeight
                     disableRowSelectionOnClick
+                    disableColumnMenu
+                    disableColumnSorting
                     slots={{
                         loadingOverlay: () => (
                             <Box className="h-full flex items-center justify-center p-8">

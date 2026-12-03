@@ -340,6 +340,8 @@ export function AgentCommissionListPage() {
           onSortModelChange={setSortModel}
           sortingMode="server"
           disableRowSelectionOnClick
+          disableColumnMenu
+          disableColumnSorting
           autoHeight
           sx={{
             border: 0,
