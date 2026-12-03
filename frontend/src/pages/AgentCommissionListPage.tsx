@@ -27,10 +27,13 @@ import {
   type GridColDef,
   type GridPaginationModel,
   type GridRenderCellParams,
-  type GridSortModel,
 } from '@mui/x-data-grid';
+import { useDebounce } from '../hooks/useDebounce';
 import {
+  COMMISSION_FILTER_ALL,
   COMMISSION_MESSAGES,
+  COMMISSION_SORT_FIELDS,
+  COMMISSION_SORT_LABELS,
   COMMISSION_STATUS_CONFIG,
   COMMISSION_STATUS_FILTER_OPTIONS,
   COMMISSION_TABLE_PAGE_SIZE_OPTIONS,
@@ -39,7 +42,11 @@ import {
   type CommissionRequestStatus,
   type CommissionSortField,
 } from '../constants/commissions';
-import type { SortDirection } from '../constants/properties';
+import {
+  SORT_DIRECTIONS,
+  SORT_DIRECTION_LABELS,
+  type SortDirection,
+} from '../constants/properties';
 import { getMyCommissionRequestsApi } from '../api/commissionRequestsApi';
 import { CommissionDetailsDialog } from '../component/commissions/CommissionDetailsDialog';
 
@@ -49,14 +56,18 @@ export function AgentCommissionListPage() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const debouncedSearch = useDebounce(searchQuery, 350);
+  const [statusFilter, setStatusFilter] = useState<string>(COMMISSION_FILTER_ALL);
+  const [sortField, setSortField] = useState<CommissionSortField>(
+    COMMISSION_SORT_FIELDS.CREATED_AT,
+  );
+  const [sortDirection, setSortDirection] = useState<SortDirection>(
+    SORT_DIRECTIONS.DESC,
+  );
   const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
     page: 0,
     pageSize: COMMISSION_DEFAULT_PAGE_SIZE,
   });
-  const [sortModel, setSortModel] = useState<GridSortModel>([
-    { field: 'createdAt', sort: 'desc' },
-  ]);
 
   const [viewDialogOpen, setViewDialogOpen] = useState<boolean>(false);
   const [selectedRequest, setSelectedRequest] = useState<CommissionRequestItem | null>(null);
@@ -67,11 +78,12 @@ export function AgentCommissionListPage() {
   const fetchRequests = useCallback(async (isActive: () => boolean = () => true) => {
     try {
       setIsLoading(true);
-      const sortField = (sortModel[0]?.field as CommissionSortField) || 'createdAt';
-      const sortDirection = (sortModel[0]?.sort as SortDirection) || 'desc';
       const response = await getMyCommissionRequestsApi({
-        search: searchQuery.trim() || undefined,
-        status: statusFilter !== 'all' ? (statusFilter as CommissionRequestStatus) : undefined,
+        search: debouncedSearch.trim() || undefined,
+        status:
+          statusFilter !== COMMISSION_FILTER_ALL
+            ? (statusFilter as CommissionRequestStatus)
+            : undefined,
         sortField,
         sortDirection,
         page: paginationModel.page + 1,
@@ -93,7 +105,12 @@ export function AgentCommissionListPage() {
         setIsLoading(false);
       }
     }
-  }, [searchQuery, statusFilter, paginationModel, sortModel]);
+  }, [debouncedSearch, statusFilter, sortField, sortDirection, paginationModel]);
+
+  useEffect(() => {
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+  }, [debouncedSearch]);
+
   useEffect(() => {
     let isMounted = true;
     void fetchRequests(() => isMounted);
@@ -109,8 +126,10 @@ export function AgentCommissionListPage() {
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setStatusFilter('all');
-    setPaginationModel({ page: 0, pageSize: COMMISSION_DEFAULT_PAGE_SIZE });
+    setStatusFilter(COMMISSION_FILTER_ALL);
+    setSortField(COMMISSION_SORT_FIELDS.CREATED_AT);
+    setSortDirection(SORT_DIRECTIONS.DESC);
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
   };
 
   const columns: GridColDef[] = [
@@ -295,13 +314,16 @@ export function AgentCommissionListPage() {
           </Typography>
         </Box>
 
-        <Box className="flex flex-wrap items-center gap-3">
-          <FormControl size="small" sx={{ minWidth: 220, flex: 1 }}>
+        <Box className="flex flex-col gap-3 md:flex-row md:items-center">
+          <FormControl size="small" fullWidth>
             <InputLabel>{COMMISSION_MESSAGES.FILTER_BY_STATUS_LABEL}</InputLabel>
             <Select
               label={COMMISSION_MESSAGES.FILTER_BY_STATUS_LABEL}
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+              }}
             >
               {COMMISSION_STATUS_FILTER_OPTIONS.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
@@ -311,11 +333,55 @@ export function AgentCommissionListPage() {
             </Select>
           </FormControl>
 
+          <FormControl size="small" fullWidth>
+            <InputLabel>{COMMISSION_MESSAGES.SORT_BY_LABEL}</InputLabel>
+            <Select
+              label={COMMISSION_MESSAGES.SORT_BY_LABEL}
+              value={sortField}
+              onChange={(e) => {
+                setSortField(e.target.value as CommissionSortField);
+                setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+              }}
+            >
+              {Object.values(COMMISSION_SORT_FIELDS).map((field) => (
+                <MenuItem key={field} value={field}>
+                  {COMMISSION_SORT_LABELS[field]}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl size="small" fullWidth>
+            <InputLabel>{COMMISSION_MESSAGES.ORDER_LABEL}</InputLabel>
+            <Select
+              label={COMMISSION_MESSAGES.ORDER_LABEL}
+              value={sortDirection}
+              onChange={(e) => {
+                setSortDirection(e.target.value as SortDirection);
+                setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+              }}
+            >
+              {Object.values(SORT_DIRECTIONS).map((direction) => (
+                <MenuItem key={direction} value={direction}>
+                  {SORT_DIRECTION_LABELS[direction]}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <Button
             variant="outlined"
             startIcon={<RestartAlt />}
             onClick={handleResetFilters}
-            sx={{ borderRadius: '10px', textTransform: 'none', px: 2.5, py: 1, fontWeight: 600 }}
+            sx={{
+              minWidth: { xs: '100%', md: 160 },
+              borderRadius: '10px',
+              textTransform: 'none',
+              px: 2.5,
+              py: 1,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+            }}
           >
             {COMMISSION_MESSAGES.CLEAR_FILTERS}
           </Button>
@@ -336,9 +402,6 @@ export function AgentCommissionListPage() {
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}
           paginationMode="server"
-          sortModel={sortModel}
-          onSortModelChange={setSortModel}
-          sortingMode="server"
           disableRowSelectionOnClick
           disableColumnMenu
           disableColumnSorting

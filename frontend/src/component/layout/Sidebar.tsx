@@ -3,7 +3,7 @@ import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { Box, Divider, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Tooltip, Typography, } from '@mui/material'
 import { Apartment } from '@mui/icons-material'
 import { navigationSections } from './Navigation'
-import type { UserRole } from '../../constants/roles'
+import { ROLES, type UserRole } from '../../constants/roles'
 
 interface SidebarProps {
   role: UserRole
@@ -11,8 +11,15 @@ interface SidebarProps {
 }
 
 // sidebar width values
-const EXPANDED_WIDTH = 240
+const EXPANDED_WIDTH = 264
 const COLLAPSED_WIDTH = 64
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  [ROLES.ADMIN]: 'Admin',
+  [ROLES.AGENT]: 'Agent',
+  [ROLES.COMMISSION_MANAGER]: 'Commission Manager',
+  [ROLES.BUYER]: 'Buyer',
+}
 
 function Sidebar({ role, isCollapsed = false }: SidebarProps) {
   const location = useLocation()
@@ -52,12 +59,12 @@ function Sidebar({ role, isCollapsed = false }: SidebarProps) {
         </Box>
 
         {/* Hide brand name and role badge when sidebar is collapsed OR on mobile/small screens */}
-        <Box className="overflow-hidden whitespace-nowrap" sx={{ display: isCollapsed ? 'none' : { xs: 'none', md: 'block' }, }} >
+        <Box className="min-w-0 flex-1 overflow-hidden" sx={{ display: isCollapsed ? 'none' : { xs: 'none', md: 'block' }, }} >
           <Typography variant="subtitle1" className="font-bold leading-tight" >
             PropDealer
           </Typography>
 
-          <Box className="flex items-center gap-1.5">
+          <Box className="flex flex-wrap items-center gap-1.5">
             <Typography variant="caption" color="text.secondary" >
               Portal
             </Typography>
@@ -73,9 +80,13 @@ function Sidebar({ role, isCollapsed = false }: SidebarProps) {
                 borderRadius: '4px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
-              {role}
+              {ROLE_LABELS[role] ?? role}
             </Typography>
           </Box>
         </Box>
@@ -83,7 +94,7 @@ function Sidebar({ role, isCollapsed = false }: SidebarProps) {
 
       <Divider />
 
-      <Box className="flex-1 overflow-y-auto" sx={{ px: isCollapsed ? 1 : { xs: 1, md: 1.5 }, py: 2, }} >
+      <Box className="flex-1 overflow-y-auto overflow-x-hidden" sx={{ px: isCollapsed ? 1 : { xs: 1, md: 1.5 }, py: 2, }} >
         {filteredSections.map((section) => (
           <Box key={section.title} className="mb-5" >
             {/* Section title hidden when collapsed or on small screens */}
@@ -147,11 +158,13 @@ function Sidebar({ role, isCollapsed = false }: SidebarProps) {
                           sx: {
                             fontSize: 14,
                             fontWeight: 500,
-                            whiteSpace: 'nowrap',
+                            whiteSpace: 'normal',
+                            lineHeight: 1.3,
                           },
                         },
                       }}
                       sx={{
+                        minWidth: 0,
                         display: isCollapsed ? 'none' : { xs: 'none', md: 'block' },
                       }}
                     />
