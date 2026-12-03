@@ -269,7 +269,7 @@ export function InvoiceDetailsDialog({
             <Divider />
 
             <DialogActions className="!px-6 !py-3 flex justify-between">
-                <Button onClick={handleClose} disabled={isSubmitting} color="inherit">
+                <Button onClick={handleClose} disabled={isSubmitting} className="!normal-case !bg-red-600 !text-white hover:!bg-red-700">
                     {INVOICE_MESSAGES.BUTTON_CLOSE}
                 </Button>
 
@@ -293,6 +293,7 @@ export function InvoiceDetailsDialog({
                                         setRefError(null);
                                     }}
                                     disabled={isSubmitting}
+                                    className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
                                 >
                                     {INVOICE_MESSAGES.BUTTON_CANCEL}
                                 </Button>

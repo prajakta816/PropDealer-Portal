@@ -172,7 +172,8 @@ export function GenerateInvoiceDialog({
             <Divider />
 
             <DialogActions className="!px-6 !py-3">
-                <Button onClick={handleClose} disabled={isSubmitting} color="inherit">
+                <Button onClick={handleClose} disabled={isSubmitting}   className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
+>
                     {INVOICE_MESSAGES.BUTTON_CANCEL}
                 </Button>
                 <Button

@@ -194,7 +194,7 @@ export function CommissionDetailsDialog({
       <Divider />
 
       <DialogActions className="!px-6 !py-3">
-        <Button onClick={onClose} variant="contained" sx={{ px: 3 }}>
+        <Button onClick={onClose} className="!normal-case !bg-red-600 !text-white hover:!bg-red-700" sx={{ px: 3 }}>
           {COMMISSION_MESSAGES.BUTTON_CLOSE}
         </Button>
       </DialogActions>

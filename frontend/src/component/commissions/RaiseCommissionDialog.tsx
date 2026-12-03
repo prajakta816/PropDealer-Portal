@@ -279,7 +279,7 @@ export function RaiseCommissionDialog({
                 <Divider />
 
                 <DialogActions className="!px-6 !py-4">
-                    <Button onClick={onClose} disabled={isSubmitting} variant="outlined">
+                    <Button onClick={onClose} disabled={isSubmitting} className="!normal-case !bg-red-600 !text-white hover:!bg-red-700">
                         {COMMISSION_MESSAGES.BUTTON_CANCEL}
                     </Button>
                     <Button

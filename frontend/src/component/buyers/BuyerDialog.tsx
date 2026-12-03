@@ -51,15 +51,13 @@ export function BuyerDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isViewMode = mode === BUYER_DIALOG_MODES.VIEW;
-  const isDeleteMode = mode === BUYER_DIALOG_MODES.DELETE;
 
   useEffect(() => {
     if (!open) return;
 
     if (
       (mode === BUYER_DIALOG_MODES.EDIT ||
-        mode === BUYER_DIALOG_MODES.VIEW ||
-        mode === BUYER_DIALOG_MODES.DELETE) &&
+        mode === BUYER_DIALOG_MODES.VIEW) &&
       item
     ) {
       setName(item.name);
@@ -91,22 +89,6 @@ export function BuyerDialog({
     setEmailError(null);
     setErrorMessage(null);
 
-    if (isDeleteMode && item) {
-      setIsSubmitting(true);
-      try {
-        await deleteBuyerApi(item.id);
-        onSuccess(item);
-        onClose();
-      } catch (error: unknown) {
-        setErrorMessage(
-          error instanceof Error ? error.message : 'Failed to delete buyer.',
-        );
-      } finally {
-        setIsSubmitting(false);
-      }
-      return;
-    }
-
     const nameValidationError = validateName(name);
     const emailValidationError = validateEmail(email);
 
@@ -137,7 +119,7 @@ export function BuyerDialog({
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : 'Something went wrong. Please try again.',
+          : BUYER_MESSAGES.GENERIC_ERROR,
       );
     } finally {
       setIsSubmitting(false);
@@ -145,17 +127,15 @@ export function BuyerDialog({
   };
 
   const getTitle = () => {
-    if (mode === BUYER_DIALOG_MODES.CREATE) return 'Add New Buyer';
-    if (mode === BUYER_DIALOG_MODES.EDIT) return 'Edit Buyer';
-    if (mode === BUYER_DIALOG_MODES.VIEW) return 'Buyer Details';
-    return BUYER_MESSAGES.DELETE_CONFIRM_TITLE;
+    if (mode === BUYER_DIALOG_MODES.CREATE) return BUYER_MESSAGES.DIALOG_TITLE_CREATE;
+    if (mode === BUYER_DIALOG_MODES.EDIT) return BUYER_MESSAGES.DIALOG_TITLE_EDIT;
+    return BUYER_MESSAGES.DIALOG_TITLE_VIEW;
   };
 
   const getSubtitle = () => {
-    if (mode === BUYER_DIALOG_MODES.CREATE) return 'Register a new property buyer lead.';
-    if (mode === BUYER_DIALOG_MODES.EDIT) return 'Update contact details for this buyer.';
-    if (mode === BUYER_DIALOG_MODES.VIEW) return 'Profile information and audit history.';
-    return BUYER_MESSAGES.DELETE_CONFIRM_WARNING;
+    if (mode === BUYER_DIALOG_MODES.CREATE) return BUYER_MESSAGES.DIALOG_SUBTITLE_CREATE;
+    if (mode === BUYER_DIALOG_MODES.EDIT) return BUYER_MESSAGES.DIALOG_SUBTITLE_EDIT;
+    return BUYER_MESSAGES.DIALOG_SUBTITLE_VIEW;
   };
 
   return (
@@ -164,7 +144,7 @@ export function BuyerDialog({
         <Box>
           <Typography
             variant="h6"
-            className={`!font-bold ${isDeleteMode ? '!text-rose-600' : '!text-slate-900'}`}
+            className="!font-bold !text-slate-900"
           >
             {getTitle()}
           </Typography>
@@ -184,36 +164,13 @@ export function BuyerDialog({
           </Alert>
         )}
 
-        {isDeleteMode && item ? (
-          <Box
-            component="form"
-            id="buyer-dialog-form"
-            onSubmit={handleSubmit}
-            className="pt-2"
-          >
-            <Box className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4">
-              <WarningAmber className="text-rose-600" />
-              <Box>
-                <Typography variant="subtitle2" className="!font-bold !text-rose-900">
-                  Delete {item.name}?
-                </Typography>
-                <Typography variant="body2" className="!mt-1 !text-rose-700">
-                  Email: <strong>{item.email}</strong>
-                </Typography>
-                <Typography variant="caption" className="!mt-2 !block !text-rose-600">
-                  This record will be permanently removed from the system.
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
-        ) : (
-         <Box
-            component="form"
-            id="buyer-dialog-form"
-            onSubmit={handleSubmit}
-            noValidate
-            className="space-y-4 pt-2"
-          >
+        <Box
+          component="form"
+          id="buyer-dialog-form"
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-4 pt-2"
+        >
             <Box>
               <Typography className="!mb-1.5 !text-sm !font-semibold !text-slate-700">
                 Full Name {!isViewMode && <span className="text-rose-500">*</span>}
@@ -239,13 +196,13 @@ export function BuyerDialog({
 
             <Box>
               <Typography className="!mb-1.5 !text-sm !font-semibold !text-slate-700">
-                Email Address {!isViewMode && <span className="text-rose-500">*</span>}
+                {BUYER_MESSAGES.LABEL_EMAIL_ADDRESS} {!isViewMode && <span className="text-rose-500">*</span>}
               </Typography>
               <TextField
                 fullWidth
                 size="small"
                 type="email"
-                placeholder="name@google.com"
+                placeholder={BUYER_MESSAGES.PLACEHOLDER_EMAIL}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -265,7 +222,7 @@ export function BuyerDialog({
               <Box className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
                 <Box className="flex justify-between">
                   <Typography variant="caption" className="!font-semibold !text-slate-500 uppercase">
-                    Created By
+                    {BUYER_MESSAGES.LABEL_CREATED_BY}
                   </Typography>
                   <Typography variant="body2" className="!text-slate-800">
                     {item.createdBy?.name ?? '—'}
@@ -274,7 +231,7 @@ export function BuyerDialog({
 
                 <Box className="flex justify-between">
                   <Typography variant="caption" className="!font-semibold !text-slate-500 uppercase">
-                    Created Date
+                    {BUYER_MESSAGES.LABEL_CREATED_DATE}
                   </Typography>
                   <Typography variant="body2" className="!text-slate-800">
                     {new Date(item.createdAt).toLocaleDateString('en-IN', {
@@ -287,7 +244,7 @@ export function BuyerDialog({
 
                 <Box className="flex justify-between">
                   <Typography variant="caption" className="!font-semibold !text-slate-500 uppercase">
-                    Last Updated
+                    {BUYER_MESSAGES.LABEL_LAST_UPDATED}
                   </Typography>
                   <Typography variant="body2" className="!text-slate-800">
                     {new Date(item.updatedAt).toLocaleDateString('en-IN', {
@@ -300,53 +257,25 @@ export function BuyerDialog({
               </Box>
             )}
           </Box>
-        )}
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
         {isViewMode ? (
           <Button
             onClick={handleClose}
-            variant="contained"
-            sx={{ px: 3, borderRadius: 2, fontWeight: 700, textTransform: 'none' }}
+            className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
+            sx={{ px: 3, borderRadius: 2, fontWeight: 700 }}
           >
-            Close
+            {BUYER_MESSAGES.BUTTON_CLOSE}
           </Button>
-        ) : isDeleteMode ? (
-          <>
-            <Button
-              onClick={handleClose}
-              disabled={isSubmitting}
-              sx={{ textTransform: 'none' }}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              form="buyer-dialog-form"
-              variant="contained"
-              color="error"
-              disabled={isSubmitting}
-              startIcon={
-                isSubmitting ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <DeleteOutlined />
-                )
-              }
-              sx={{ px: 3, borderRadius: 2, fontWeight: 700, textTransform: 'none' }}
-            >
-              {isSubmitting ? 'Deleting...' : 'Delete Buyer'}
-            </Button>
-          </>
         ) : (
           <>
             <Button
               onClick={handleClose}
               disabled={isSubmitting}
-              sx={{ textTransform: 'none' }}
+              className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
             >
-              Cancel
+              {BUYER_MESSAGES.BUTTON_CANCEL}
             </Button>
             <Button
               type="submit"
@@ -362,11 +291,11 @@ export function BuyerDialog({
             >
               {isSubmitting
                 ? mode === BUYER_DIALOG_MODES.CREATE
-                  ? 'Adding...'
-                  : 'Saving...'
+                  ? BUYER_MESSAGES.BUTTON_ADDING
+                  : BUYER_MESSAGES.BUTTON_SAVING
                 : mode === BUYER_DIALOG_MODES.CREATE
-                  ? 'Add Buyer'
-                  : 'Save Changes'}
+                  ? BUYER_MESSAGES.BUTTON_ADD_BUYER
+                  : BUYER_MESSAGES.BUTTON_SAVE_CHANGES}
             </Button>
           </>
         )}

@@ -168,7 +168,7 @@ export default function UserFormDialog({ open, onClose, onUserCreated }: UserFor
         <Button
           onClick={handleClose}
           disabled={isSubmitting}
-          sx={{ textTransform: 'none' }}
+          className="!normal-case !bg-red-600 !text-white hover:!bg-red-700"
         >
           Cancel
         </Button>
