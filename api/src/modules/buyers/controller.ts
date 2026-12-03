@@ -1,6 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { MESSAGES } from '../../constants/messages.js';
+import type { BuyerDealFilter, BuyerSortField } from '../../constants/buyer.js';
+import type { SortDirection } from '../../constants/property.js';
 import {
     getAllBuyers,
     getBuyerById,
@@ -19,7 +21,16 @@ export const getAll = async (
     next: NextFunction,
 ) => {
     try {
-        const data = await getAllBuyers();
+        const { search, dealFilter, sortField, sortDirection, page, limit } = req.query;
+
+        const data = await getAllBuyers({
+            search: typeof search === 'string' && search.trim() ? search.trim() : undefined,
+            dealFilter: typeof dealFilter === 'string' ? (dealFilter as BuyerDealFilter) : undefined,
+            sortField: typeof sortField === 'string' ? (sortField as BuyerSortField) : undefined,
+            sortDirection: typeof sortDirection === 'string' ? (sortDirection as SortDirection) : undefined,
+            page: page ? Number(page) : undefined,
+            limit: limit ? Number(limit) : undefined,
+        });
 
         return res.status(StatusCodes.OK).json({
             success: true,

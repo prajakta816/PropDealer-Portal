@@ -1,8 +1,21 @@
 import { prisma } from '../../../prisma/prisma.js';
+import {
+  BUYER_DEAL_FILTERS,
+  BUYER_PAGINATION,
+  BUYER_SORT_FIELDS,
+  type BuyerDealFilter,
+  type BuyerSortField,
+} from '../../constants/buyer.js';
+import {
+  DEAL_STATUS,
+  SORT_DIRECTION,
+  type SortDirection,
+} from '../../constants/property.js';
 import type {
   CreateBuyerRepoInput,
   UpdateBuyerRepoInput,
   BuyerRecord,
+  PaginatedBuyersResult,
 } from './types.js';
 
 const auditUserSelect = {
@@ -11,20 +24,74 @@ const auditUserSelect = {
   email: true,
 } as const;
 
-export const findAll = (): Promise<BuyerRecord[]> => {
-  return prisma.buyer.findMany({
-    orderBy: {
-      createdAt: 'desc',
-    },
-    include: {
-      createdBy: {
-        select: auditUserSelect,
+export interface FindAllBuyersOptions {
+  search?: string;
+  dealFilter?: BuyerDealFilter;
+  sortField?: BuyerSortField;
+  sortDirection?: SortDirection;
+  page?: number;
+  limit?: number;
+}
+
+export const findAll = async (
+  options: FindAllBuyersOptions = {},
+): Promise<PaginatedBuyersResult> => {
+  const {
+    search,
+    dealFilter,
+    sortField = BUYER_SORT_FIELDS.NAME,
+    sortDirection = SORT_DIRECTION.ASC,
+    page = BUYER_PAGINATION.DEFAULT_PAGE,
+    limit = BUYER_PAGINATION.DEFAULT_LIMIT,
+  } = options;
+
+  const skip = (page - 1) * limit;
+
+  const dealWhere =
+    dealFilter === BUYER_DEAL_FILTERS.WITH_DEALS
+      ? { deals: { some: {} } }
+      : dealFilter === BUYER_DEAL_FILTERS.WITHOUT_DEALS
+        ? { deals: { none: {} } }
+        : dealFilter === BUYER_DEAL_FILTERS.CLOSED_DEALS
+          ? { deals: { some: { status: DEAL_STATUS.CLOSED } } }
+          : {};
+
+  const where = {
+    ...dealWhere,
+    ...(search
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' as const } },
+            { email: { contains: search, mode: 'insensitive' as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [total, items] = await Promise.all([
+    prisma.buyer.count({ where }),
+    prisma.buyer.findMany({
+      where,
+      orderBy: [{ [sortField]: sortDirection }, { createdAt: 'desc' }],
+      skip,
+      take: limit,
+      include: {
+        createdBy: {
+          select: auditUserSelect,
+        },
+        updatedBy: {
+          select: auditUserSelect,
+        },
       },
-      updatedBy: {
-        select: auditUserSelect,
-      },
-    },
-  });
+    }),
+  ]);
+
+  return {
+    items,
+    total,
+    page,
+    limit,
+  };
 };
 
 export const findById = (id: string): Promise<BuyerRecord | null> => {

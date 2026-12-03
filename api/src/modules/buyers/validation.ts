@@ -1,4 +1,34 @@
 import { z } from 'zod';
+import {
+  BUYER_DEAL_FILTER_VALUES,
+  BUYER_PAGINATION,
+  BUYER_SORT_FIELDS,
+} from '../../constants/buyer.js';
+import { SORT_DIRECTION } from '../../constants/property.js';
+
+export const listBuyersQuerySchema = z.object({
+  query: z.object({
+    search: z.string().trim().optional(),
+    dealFilter: z.enum(BUYER_DEAL_FILTER_VALUES).optional(),
+    sortField: z
+      .enum([
+        BUYER_SORT_FIELDS.NAME,
+        BUYER_SORT_FIELDS.EMAIL,
+        BUYER_SORT_FIELDS.CREATED_AT,
+      ])
+      .optional(),
+    sortDirection: z
+      .enum([SORT_DIRECTION.ASC, SORT_DIRECTION.DESC])
+      .optional(),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(BUYER_PAGINATION.MAX_LIMIT)
+      .optional(),
+  }),
+});
 
 export const createBuyerSchema = z
   .object({

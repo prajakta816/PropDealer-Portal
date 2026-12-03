@@ -8,6 +8,7 @@ import UserFormDialog from '../component/UserFormDialog'
 import { useAuth } from '../context'
 import { useDebounce } from '../hooks/useDebounce'
 import { getAllBuyersApi, type BuyerItem } from '../api/buyersApi'
+import { BUYER_MAX_FETCH_LIMIT } from '../constants/buyers'
 import {
   getAllPropertiesApi,
   createPropertyApi,
@@ -119,9 +120,9 @@ export function PropertyListPage() {
   const fetchBuyers = async (isActive: () => boolean = () => true) => {
     try {
       setIsLoadingBuyers(true)
-      const data = await getAllBuyersApi()
+      const result = await getAllBuyersApi({ limit: BUYER_MAX_FETCH_LIMIT })
       if (isActive()) {
-        setBuyers(data)
+        setBuyers(result.items || [])
       }
     } catch (err: unknown) {
       console.error('Failed to load buyers:', err)

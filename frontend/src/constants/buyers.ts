@@ -9,7 +9,25 @@ export type BuyerDialogMode =
   (typeof BUYER_DIALOG_MODES)[keyof typeof BUYER_DIALOG_MODES];
 
 export const BUYER_TABLE_PAGE_SIZE_OPTIONS = [5, 10, 25] as const;
-export const BUYER_DEFAULT_PAGE_SIZE = 10;
+export const BUYER_DEFAULT_PAGE_SIZE = 5;
+export const BUYER_MAX_FETCH_LIMIT = 100;
+
+export const BUYER_FILTER_ALL = 'all' as const;
+
+export const BUYER_DEAL_FILTERS = {
+  WITH_DEALS: 'with_deals',
+  WITHOUT_DEALS: 'without_deals',
+  CLOSED_DEALS: 'closed_deals',
+} as const;
+
+export type BuyerDealFilter =
+  (typeof BUYER_DEAL_FILTERS)[keyof typeof BUYER_DEAL_FILTERS];
+
+export const BUYER_DEAL_FILTER_LABELS: Record<BuyerDealFilter, string> = {
+  [BUYER_DEAL_FILTERS.WITH_DEALS]: 'Has Deals',
+  [BUYER_DEAL_FILTERS.WITHOUT_DEALS]: 'No Deals Yet',
+  [BUYER_DEAL_FILTERS.CLOSED_DEALS]: 'Closed Deal',
+};
 
 export const BUYER_SORT_OPTIONS = {
   NAME: 'name',
@@ -23,17 +41,21 @@ export type BuyerSortOption =
 export const BUYER_SORT_LABELS: Record<BuyerSortOption, string> = {
   [BUYER_SORT_OPTIONS.NAME]: 'Buyer Name',
   [BUYER_SORT_OPTIONS.EMAIL]: 'Email Address',
-  [BUYER_SORT_OPTIONS.CREATED_AT]: 'Newest First',
+  [BUYER_SORT_OPTIONS.CREATED_AT]: 'Registered Date',
 };
 
 export const BUYER_MESSAGES = {
   ADD_BUTTON: 'Add Buyer',
   TITLE: 'Buyer Management',
   SUBTITLE: 'Directory of prospective property buyers and active leads.',
+  TOTAL_LISTED: (total: number) => `${total} buyers registered in the system`,
   SEARCH_SECTION_TITLE: 'Search Buyers',
   SEARCH_PLACEHOLDER: 'Search buyers by name or email...',
   FILTER_SORT_TITLE: 'Filter & Sort',
+  FILTER_BY_DEALS_LABEL: 'Filter by Deals',
+  ALL_BUYERS_LABEL: 'All Buyers',
   SORT_BY_LABEL: 'Sort by',
+  ORDER_LABEL: 'Order',
   CLEAR_FILTERS: 'Clear Filters',
   SHOWING_COUNT: (shown: number, total: number) => `Showing ${shown} of ${total} buyers`,
   EMPTY_TABLE: 'No buyers registered yet. Use Add Buyer to register one.',

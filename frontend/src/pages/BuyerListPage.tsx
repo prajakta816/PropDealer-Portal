@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   Alert,
   Box,
@@ -17,27 +17,41 @@ import {
 } from '@mui/material';
 import {
   Add,
-  DeleteOutlined,
   EditOutlined,
   FilterList,
   RestartAlt,
   Search,
   VisibilityOutlined,
 } from '@mui/icons-material';
-import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
+import {
+  DataGrid,
+  type GridColDef,
+  type GridPaginationModel,
+  type GridRenderCellParams,
+} from '@mui/x-data-grid';
 
 import { useAuth } from '../context';
+import { useDebounce } from '../hooks/useDebounce';
 import { ROLES } from '../constants/roles';
 import {
+  BUYER_DEAL_FILTERS,
+  BUYER_DEAL_FILTER_LABELS,
   BUYER_DIALOG_MODES,
+  BUYER_FILTER_ALL,
   BUYER_MESSAGES,
   BUYER_SORT_LABELS,
   BUYER_SORT_OPTIONS,
   BUYER_TABLE_PAGE_SIZE_OPTIONS,
   BUYER_DEFAULT_PAGE_SIZE,
+  type BuyerDealFilter,
   type BuyerDialogMode,
   type BuyerSortOption,
 } from '../constants/buyers';
+import {
+  SORT_DIRECTIONS,
+  SORT_DIRECTION_LABELS,
+  type SortDirection,
+} from '../constants/properties';
 import { getAllBuyersApi, type BuyerItem } from '../api/buyersApi';
 import { BuyerDialog } from '../component/buyers/BuyerDialog';
 
@@ -48,7 +62,15 @@ export function BuyerListPage() {
   const [buyers, setBuyers] = useState<BuyerItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchQuery, 350);
+  const [dealFilter, setDealFilter] = useState<string>(BUYER_FILTER_ALL);
   const [sortBy, setSortBy] = useState<BuyerSortOption>(BUYER_SORT_OPTIONS.NAME);
+  const [sortDirection, setSortDirection] = useState<SortDirection>(SORT_DIRECTIONS.ASC);
+  const [totalCount, setTotalCount] = useState(0);
+  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
+    page: 0,
+    pageSize: BUYER_DEFAULT_PAGE_SIZE,
+  });
 
   const [dialogMode, setDialogMode] = useState<BuyerDialogMode | null>(null);
   const [selectedItem, setSelectedItem] = useState<BuyerItem | null>(null);
@@ -56,55 +78,53 @@ export function BuyerListPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastSeverity, setToastSeverity] = useState<'success' | 'error'>('success');
 
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchBuyers = async () => {
+  const fetchBuyers = useCallback(
+    async (isActive: () => boolean = () => true) => {
       setIsLoading(true);
       try {
-        const data = await getAllBuyersApi();
-        if (isMounted) {
-          setBuyers(data);
+        const result = await getAllBuyersApi({
+          search: debouncedSearch.trim() || undefined,
+          dealFilter:
+            dealFilter !== BUYER_FILTER_ALL
+              ? (dealFilter as BuyerDealFilter)
+              : undefined,
+          sortField: sortBy,
+          sortDirection,
+          page: paginationModel.page + 1,
+          limit: paginationModel.pageSize,
+        });
+        if (isActive()) {
+          setBuyers(result.items || []);
+          setTotalCount(result.total || 0);
         }
       } catch (error: unknown) {
-        if (isMounted) {
+        if (isActive()) {
           setToastSeverity('error');
           setToastMessage(
-            error instanceof Error ? error.message : 'Failed to load buyers.',
+            error instanceof Error ? error.message : BUYER_MESSAGES.FAILED_TO_LOAD,
           );
         }
       } finally {
-        if (isMounted) {
+        if (isActive()) {
           setIsLoading(false);
         }
       }
-    };
+    },
+    [debouncedSearch, dealFilter, sortBy, sortDirection, paginationModel],
+  );
 
-    void fetchBuyers();
+  useEffect(() => {
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+  }, [debouncedSearch]);
+
+  useEffect(() => {
+    let isMounted = true;
+    void fetchBuyers(() => isMounted);
 
     return () => {
       isMounted = false;
     };
-  }, []);
-
-  const query = searchQuery.trim().toLowerCase();
-  const filteredBuyers = buyers
-    .filter((buyer) => {
-      if (!query) return true;
-      return (
-        buyer.name.toLowerCase().includes(query) ||
-        buyer.email.toLowerCase().includes(query)
-      );
-    })
-    .sort((a, b) => {
-      if (sortBy === BUYER_SORT_OPTIONS.EMAIL) {
-        return a.email.localeCompare(b.email);
-      }
-      if (sortBy === BUYER_SORT_OPTIONS.CREATED_AT) {
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      }
-      return a.name.localeCompare(b.name);
-    });
+  }, [fetchBuyers]);
 
   const openCreate = () => {
     setSelectedItem(null);
@@ -121,11 +141,6 @@ export function BuyerListPage() {
     setDialogMode(BUYER_DIALOG_MODES.EDIT);
   };
 
-  const openDelete = (buyer: BuyerItem) => {
-    setSelectedItem(buyer);
-    setDialogMode(BUYER_DIALOG_MODES.DELETE);
-  };
-
   const closeDialog = () => {
     setDialogMode(null);
     setSelectedItem(null);
@@ -135,36 +150,33 @@ export function BuyerListPage() {
     if (!item) return;
 
     if (dialogMode === BUYER_DIALOG_MODES.CREATE) {
-      setBuyers((prev) => [item, ...prev]);
       setToastMessage(BUYER_MESSAGES.SUCCESS_CREATED(item.name));
     } else if (dialogMode === BUYER_DIALOG_MODES.EDIT) {
-      setBuyers((prev) =>
-        prev.map((b) => (b.id === item.id ? item : b)),
-      );
       setToastMessage(BUYER_MESSAGES.SUCCESS_UPDATED(item.name));
-    } else if (dialogMode === BUYER_DIALOG_MODES.DELETE) {
-      setBuyers((prev) => prev.filter((b) => b.id !== item.id));
-      setToastMessage(BUYER_MESSAGES.SUCCESS_DELETED(item.name));
     }
 
     setToastSeverity('success');
+    void fetchBuyers();
   };
 
   const handleClearSearch = () => {
     setSearchQuery('');
+    setDealFilter(BUYER_FILTER_ALL);
     setSortBy(BUYER_SORT_OPTIONS.NAME);
+    setSortDirection(SORT_DIRECTIONS.ASC);
+    setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
   };
 
   const columns: GridColDef<BuyerItem>[] = [
     {
       field: 'actions',
-      headerName: 'Actions',
+      headerName: BUYER_MESSAGES.COLUMN_ACTIONS,
       width: isAgent ? 140 : 80,
       sortable: false,
       renderCell: (params: GridRenderCellParams<BuyerItem>) => (
         <Box className="flex items-center gap-1">
 
-          <Tooltip title="View Details">
+          <Tooltip title={BUYER_MESSAGES.TOOLTIP_VIEW_DETAILS} arrow>
             <IconButton
               size="small"
               onClick={() => openView(params.row)}
@@ -179,52 +191,37 @@ export function BuyerListPage() {
 
 
           {isAgent && (
-            <>
-              <Tooltip title="Edit Buyer">
-                <IconButton
-                  size="small"
-                  onClick={() => openEdit(params.row)}
-                  sx={{
-                    color: 'primary.main',
-                    '&:hover': { backgroundColor: '#eff6ff' },
-                  }}
-                >
-                  <EditOutlined fontSize="small" />
-                </IconButton>
-              </Tooltip>
-
-              <Tooltip title="Delete Buyer">
-                <IconButton
-                  size="small"
-                  onClick={() => openDelete(params.row)}
-                  sx={{
-                    color: '#ef4444',
-                    '&:hover': { backgroundColor: '#fef2f2' },
-                  }}
-                >
-                  <DeleteOutlined fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </>
+            <Tooltip title={BUYER_MESSAGES.TOOLTIP_EDIT_BUYER} arrow>
+              <IconButton
+                size="small"
+                onClick={() => openEdit(params.row)}
+                sx={{
+                  color: 'primary.main',
+                  '&:hover': { backgroundColor: '#eff6ff' },
+                }}
+              >
+                <EditOutlined fontSize="small" />
+              </IconButton>
+            </Tooltip>
           )}
         </Box>
       ),
     },
     {
       field: 'name',
-      headerName: 'Full Name',
+      headerName: BUYER_MESSAGES.COLUMN_FULL_NAME,
       flex: 1.5,
       minWidth: 180,
     },
     {
       field: 'email',
-      headerName: 'Email Address',
+      headerName: BUYER_MESSAGES.COLUMN_EMAIL_ADDRESS,
       flex: 2,
       minWidth: 220,
     },
     {
       field: 'createdBy',
-      headerName: 'Created By',
+      headerName: BUYER_MESSAGES.COLUMN_CREATED_BY,
       flex: 1.2,
       minWidth: 150,
       sortable: false,
@@ -236,7 +233,7 @@ export function BuyerListPage() {
     },
     {
       field: 'createdAt',
-      headerName: 'Registered Date',
+      headerName: BUYER_MESSAGES.COLUMN_REGISTERED_DATE,
       flex: 1,
       minWidth: 140,
       renderCell: (params: GridRenderCellParams<BuyerItem>) => (
@@ -262,7 +259,7 @@ export function BuyerListPage() {
                 {BUYER_MESSAGES.TITLE}
               </Typography>
               <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mt: 0.5 }}>
-                {BUYER_MESSAGES.SUBTITLE}
+                {BUYER_MESSAGES.TOTAL_LISTED(totalCount)}
               </Typography>
             </Box>
 
@@ -311,17 +308,59 @@ export function BuyerListPage() {
             </Typography>
           </Box>
 
-          <Box className="flex flex-wrap items-center gap-3">
-            <FormControl size="small" sx={{ minWidth: 220, flex: 1 }}>
+          <Box className="flex flex-col gap-3 md:flex-row md:items-center">
+            <FormControl size="small" fullWidth>
+              <InputLabel>{BUYER_MESSAGES.FILTER_BY_DEALS_LABEL}</InputLabel>
+              <Select
+                label={BUYER_MESSAGES.FILTER_BY_DEALS_LABEL}
+                value={dealFilter}
+                onChange={(e) => {
+                  setDealFilter(e.target.value);
+                  setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+                }}
+              >
+                <MenuItem value={BUYER_FILTER_ALL}>
+                  {BUYER_MESSAGES.ALL_BUYERS_LABEL}
+                </MenuItem>
+                {Object.values(BUYER_DEAL_FILTERS).map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {BUYER_DEAL_FILTER_LABELS[option]}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl size="small" fullWidth>
               <InputLabel>{BUYER_MESSAGES.SORT_BY_LABEL}</InputLabel>
               <Select
                 label={BUYER_MESSAGES.SORT_BY_LABEL}
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as BuyerSortOption)}
+                onChange={(e) => {
+                  setSortBy(e.target.value as BuyerSortOption);
+                  setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+                }}
               >
                 {Object.values(BUYER_SORT_OPTIONS).map((option) => (
                   <MenuItem key={option} value={option}>
                     {BUYER_SORT_LABELS[option]}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl size="small" fullWidth>
+              <InputLabel>{BUYER_MESSAGES.ORDER_LABEL}</InputLabel>
+              <Select
+                label={BUYER_MESSAGES.ORDER_LABEL}
+                value={sortDirection}
+                onChange={(e) => {
+                  setSortDirection(e.target.value as SortDirection);
+                  setPaginationModel((prev) => (prev.page === 0 ? prev : { ...prev, page: 0 }));
+                }}
+              >
+                {Object.values(SORT_DIRECTIONS).map((direction) => (
+                  <MenuItem key={direction} value={direction}>
+                    {SORT_DIRECTION_LABELS[direction]}
                   </MenuItem>
                 ))}
               </Select>
@@ -332,11 +371,13 @@ export function BuyerListPage() {
               startIcon={<RestartAlt />}
               onClick={handleClearSearch}
               sx={{
+                minWidth: { xs: '100%', md: 160 },
                 borderRadius: '10px',
                 textTransform: 'none',
                 px: 2.5,
                 py: 1,
                 fontWeight: 600,
+                whiteSpace: 'nowrap',
               }}
             >
               {BUYER_MESSAGES.CLEAR_FILTERS}
@@ -344,7 +385,7 @@ export function BuyerListPage() {
           </Box>
 
           <Typography variant="caption" sx={{ display: 'block', mt: 1.5, color: 'text.secondary' }}>
-            {BUYER_MESSAGES.SHOWING_COUNT(filteredBuyers.length, buyers.length)}
+            {BUYER_MESSAGES.SHOWING_COUNT(buyers.length, totalCount)}
           </Typography>
         </Box>
 
@@ -354,20 +395,19 @@ export function BuyerListPage() {
           sx={{ boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}
         >
           <DataGrid
-            rows={filteredBuyers}
+            rows={buyers}
             columns={columns}
             loading={isLoading}
             getRowId={(row) => row.id}
+            rowCount={totalCount}
+            paginationMode="server"
+            paginationModel={paginationModel}
+            onPaginationModelChange={setPaginationModel}
             pageSizeOptions={[...BUYER_TABLE_PAGE_SIZE_OPTIONS]}
-            initialState={{
-              pagination: {
-                paginationModel: {
-                  pageSize: BUYER_DEFAULT_PAGE_SIZE,
-                },
-              },
-            }}
             autoHeight
             disableRowSelectionOnClick
+            disableColumnMenu
+            disableColumnSorting
             rowHeight={64}
           />
         </Box>

@@ -1,5 +1,8 @@
 import axios from 'axios';
 import apiClient from './apiClient';
+import { executeApiCall } from './apiHandler';
+import type { BuyerDealFilter, BuyerSortOption } from '../constants/buyers';
+import type { SortDirection } from '../constants/properties';
 
 
 export interface AuditUserInfo {
@@ -20,12 +23,6 @@ export interface BuyerItem {
   updatedBy?: AuditUserInfo | null;
 }
 
-interface BuyerListResponse {
-  success: boolean;
-  message: string;
-  data: BuyerItem[];
-}
-
 interface BuyerSingleResponse {
   success: boolean;
   message: string;
@@ -35,6 +32,22 @@ interface BuyerSingleResponse {
 interface BuyerDeleteResponse {
   success: boolean;
   message: string;
+}
+
+export interface GetBuyersQueryParams {
+  search?: string;
+  dealFilter?: BuyerDealFilter;
+  sortField?: BuyerSortOption;
+  sortDirection?: SortDirection;
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginatedBuyersData {
+  items: BuyerItem[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface CreateBuyerRequest {
@@ -48,26 +61,13 @@ export interface UpdateBuyerRequest {
 }
 
 
-export async function getAllBuyersApi(): Promise<BuyerItem[]> {
-  try {
-    const response = await apiClient.get<BuyerListResponse>('/buyers');
-    const result = response.data;
-
-    if (!result.success || !Array.isArray(result.data)) {
-      throw new Error(result.message || 'Failed to retrieve buyers.');
-    }
-
-    return result.data;
-  } catch (error: unknown) {
-    if (axios.isAxiosError<BuyerListResponse>(error)) {
-      throw new Error(
-        error.response?.data?.message || 'Unable to retrieve buyers. Please try again.',
-        { cause: error },
-      );
-    }
-    if (error instanceof Error) throw error;
-    throw new Error('An unexpected error occurred.', { cause: error });
-  }
+export function getAllBuyersApi(
+  params?: GetBuyersQueryParams,
+): Promise<PaginatedBuyersData> {
+  return executeApiCall(
+    () => apiClient.get('/buyers', { params }),
+    'Unable to retrieve buyers. Please try again.',
+  );
 }
 
 export async function getBuyerByIdApi(id: string): Promise<BuyerItem> {
