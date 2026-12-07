@@ -4,7 +4,6 @@ import type { UserRole } from '../constants/roles'
 
 import { AuthContext } from './authContextDef'
 import {loginApi,getCurrentUserApi, type AuthUser} from '../api/authApi'
-import type { User } from './authConstants';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 

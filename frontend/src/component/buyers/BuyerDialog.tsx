@@ -12,7 +12,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { Close, DeleteOutlined, WarningAmber } from '@mui/icons-material';
+import { Close} from '@mui/icons-material';
 
 import {
   BUYER_DIALOG_MODES,
@@ -22,7 +22,6 @@ import {
 import {
   createBuyerApi,
   updateBuyerApi,
-  deleteBuyerApi,
   type BuyerItem,
 } from '../../api/buyersApi';
 import { validateName, validateEmail } from '../../utils/validation';
