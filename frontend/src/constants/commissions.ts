@@ -38,6 +38,15 @@ export const COMMISSION_SORT_FIELDS = {
 export type CommissionSortField =
   (typeof COMMISSION_SORT_FIELDS)[keyof typeof COMMISSION_SORT_FIELDS];
 
+export const COMMISSION_FILTER_ALL = 'all' as const;
+
+export const COMMISSION_SORT_LABELS: Record<CommissionSortField, string> = {
+  [COMMISSION_SORT_FIELDS.CREATED_AT]: 'Request Date',
+  [COMMISSION_SORT_FIELDS.AMOUNT]: 'Commission Amount',
+  [COMMISSION_SORT_FIELDS.PERCENTAGE]: 'Commission Percentage',
+  [COMMISSION_SORT_FIELDS.STATUS]: 'Status',
+};
+
 export const COMMISSION_TABLE_PAGE_SIZE_OPTIONS = [5, 10, 25, 50] as const;
 export const COMMISSION_DEFAULT_PAGE_SIZE = 10;
 
@@ -111,6 +120,7 @@ export const COMMISSION_MESSAGES = {
   FILTER_SORT_TITLE: 'Filter & Sort',
   FILTER_BY_STATUS_LABEL: 'Filter by Status',
   SORT_BY_LABEL: 'Sort by',
+  ORDER_LABEL: 'Order',
   CLEAR_FILTERS: 'Clear Filters',
   SHOWING_COUNT: (shown: number, total: number) => `Showing ${shown} of ${total} commission requests`,
   EMPTY_STATE: 'No commission requests found.',
@@ -121,17 +131,6 @@ export const COMMISSION_MESSAGES = {
   VIEW_DIALOG_TITLE: 'Commission Request Details',
 
   FILTER_ALL_STATUS: 'All Statuses',
-
-  SORT_OPTIONS: {
-    PROPERTY_TITLE: 'propertyTitle',
-    AMOUNT_DESC: 'amountDesc',
-    NEWEST: 'newest',
-  },
-  SORT_LABELS: {
-    propertyTitle: 'Property Name',
-    amountDesc: 'Commission Amount (High to Low)',
-    newest: 'Newest First',
-  },
 
   // Sections
   SECTION_PROPERTY_DETAILS: 'Property Information',
@@ -222,7 +221,7 @@ export const COMMISSION_MESSAGES = {
 } as const;
 
 export const COMMISSION_STATUS_FILTER_OPTIONS = [
-  { value: 'all', label: COMMISSION_MESSAGES.FILTER_ALL_STATUS },
+  { value: COMMISSION_FILTER_ALL, label: COMMISSION_MESSAGES.FILTER_ALL_STATUS },
   {
     value: COMMISSION_REQUEST_STATUS.ACTIVE,
     label: COMMISSION_STATUS_CONFIG[COMMISSION_REQUEST_STATUS.ACTIVE].label,
